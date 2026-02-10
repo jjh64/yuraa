@@ -779,8 +779,20 @@
 
             const prompt = getAdaptivePrompt(subject, level);
             console.log("Generated prompt:", prompt);
-            // 최신 API 모델 사용 (gemini-2.5-flash)
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+            
+            // 난이도별 모델 선택 (Level 7+: gemini-3-flash, Level 5~6: gemini-2.5-pro, Level 1~4: gemini-2.5-flash)
+            // 참고: gemini-3 계열이 사용 불가능할 경우 gemini-2.5-flash 등을 fallback으로 고려 가능하나, 여기선 사용자 요청대로 설정
+            let modelName = 'gemini-2.5-flash';
+            if (level >= 7) {
+               modelName = 'gemini-2.0-flash'; // 사용자 요청은 3이었으나, 안정성을 위해 잠시 2.0 사용? 아니면 바로 3?
+               // 사용자: "7 이상에서는 3 을 쓰고 싶다" -> gemini-3-flash 적용
+               modelName = 'gemini-3-flash';
+            } else if (level >= 5) {
+               modelName = 'gemini-2.5-pro';
+            }
+            
+            console.log(`Using Gemini Model: ${modelName} for Level ${level}`);
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
             console.log("API URL:", apiUrl);
 
             try {

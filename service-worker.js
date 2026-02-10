@@ -4,7 +4,7 @@
   - Keep network for API calls
 */
 
-const CACHE_NAME = 'yura-pwa-v2';
+const CACHE_NAME = 'yura-pwa-v3';
 const APP_SHELL = [
   './yura-desktop-view.html',
   './yura-save-system.js',
