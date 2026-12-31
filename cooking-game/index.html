@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>냠냠 식탁 세계</title>
+<meta name="claude:search" content="초등학생을 위한 3D 요리 게임. 접시 섬을 돌며 한식, 중식, 일식, 양식, 세계 요리 16가지를 씻고 썰고 볶고 발효시켜 만들고, 퓨전 연구소에서 새 요리를 발명한다. A 3D cooking game for kids in Korean with rhythm chopping, heat control, fermentation and plating mini games, like a toy kitchen cooking simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#7cc8ea">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="3D 주방"></canvas>
+<div id="floats" aria-hidden="true"></div>
+
+<header id="top"></header>
+<div id="bubble" hidden><img alt="만두 요정 몽이"><p></p></div>
+<div id="chip" hidden></div>
+<section id="panel" aria-live="polite"></section>
+<div id="sheet" hidden></div>
+<div id="toast" hidden></div>
+<div id="iris"></div>
+
+<div id="load">
+  <h1>냠냠 식탁 세계</h1>
+  <p>만두 요정 몽이가 불을 켜고 있어요</p>
+  <div class="bar"><i></i></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/models.js"></script>
+<script src="js/food.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/props.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/steps.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/fusion.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -38,6 +38,9 @@ self.addEventListener('fetch', (event) => {
   // Never cache Gemini API requests
   if (url.hostname.includes('generativelanguage.googleapis.com')) return;
 
+  // 요리 게임(cooking-game/)은 별도 앱이라 이 캐시에 섞지 않는다
+  if (url.origin === self.location.origin && url.pathname.includes('/cooking-game/')) return;
+
   // Handle navigation requests with network-first then fallback to cache
   if (request.mode === 'navigate') {
     event.respondWith(
