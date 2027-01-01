@@ -61,24 +61,26 @@
 
   // ================= 2. 씻기 =================
   G.steps.wash = async (p, S) => {
-    view({ w: 6.4, h: 4.8, y: 0.5, z: 0, pitch: 0.86 }); S.add(M.props.sink()); const wt = S.add(M.props.water());
-    const its = p.items[0] === 'hands' ? [S.add(M.props.hands().at(0, 0.15, 0.4).sz(1.15))] : p.items.map((id, i) => S.add(G.makeIng(id).sz(1.75).at((i - (p.items.length - 1) / 2) * 1.75, 0.22, 0.35 + (i % 2) * 0.35).ro(-0.35, 0.2, 0)));
-    U.say(p.say || '문질러서 흙과 세균을 씻어 내요. <b>뽀득뽀득!</b>');
+    view({ w: 6.4, h: 4.8, y: 0.5, z: 0, pitch: 0.86 }); const me = p.items[0] === 'hands', sink = S.add(M.props.sink());
+    // 수도꼭지는 좌우로 돌며 손을 따라온다. 재료 바로 위로 물이 떨어지게 목을 늘였다
+    const tap = S.add(new T.Group().at(0, 0, -2.3)), neck = sink.children[3], wt = M.props.water(); neck.position.z = 2.3; wt.position.z = 1.2; wt.scale.set(1.5, 1, 1.5); tap.add(grp(neck, wt).sz(1, 1, 1.55));
+    const its = me ? [S.add(M.props.hands().at(0, 0.15, 0.4).sz(1.15))] : p.items.map((id, i) => S.add(G.makeIng(id).sz(1.75).at((i - (p.items.length - 1) / 2) * 1.75, 0.22, 0.1 + (i % 2) * 0.35).ro(-0.35, 0.2, 0)));
+    U.say(p.say || '흐르는 물에서 <b>두 손으로</b> 살살 문질러 씻어요. 흙아, 안녕!');
     S.g.updateMatrixWorld(true);
     const ray = new T.Raycaster(), spots = [], dir = V(0, -0.82, -0.57).normalize(), n = 13;
     its.forEach((o) => { const b = new T.Box3().setFromObject(o), k = Math.ceil(n / its.length); for (let i = 0, a = 0; i < k && a < 60; a++) { const q = V(G.rand(b.min.x, b.max.x), G.rand(b.min.y, b.max.y), G.rand(b.min.z, b.max.z)); ray.set(q.clone().addScaledVector(dir, -8), dir); const h = ray.intersectObject(o, true)[0]; if (!h || h.point.y < 0.45 || spots.some((s) => s.position.distanceTo(h.point) < 0.3)) continue; const germ = i % 3 === 2, m = germ ? G.makeMicrobe('bad').sz(0.34) : M.bump(sph(1, '#6b4a2c', { r: 0.95 }), 0.3, 5, i).sz(0.2, 0.11, 0.2); m.position.copy(h.point).addScaledVector(dir, -0.06); if (germ) m.rotation.x = -0.7; m.userData.hp = 1; m.userData.s0 = m.scale.clone(); m.userData.germ = germ; S.add(m); spots.push(m); i++; } });
-    const total = spots.length, sponge = S.add(grp(box(0.7, 0.3, 0.48, '#ffd94a', { r: 0.95 }, 0.08), box(0.7, 0.09, 0.48, '#3bb273', { r: 0.95 }, 0.03).at(0, -0.18, 0)).at(2.4, 1.6, 1.6));
+    const total = spots.length, hand = S.add(me ? box(0.62, 0.24, 0.42, '#ffc9d6', { r: 0.4 }, 0.1) : M.props.hands().sz(0.5)); hand.position.set(1.9, 1.5, 1.6); // 재료는 맨손으로, 손은 비누로
     U.panel(`<div class="card"><div class="lab"><span>깨끗함</span><span id="wn">0%</span></div><div class="meter"><i id="wb"></i></div></div>`);
     let t = 0, last = 0; G.probe = { type: 'wash', spots };
-    S.tick((dt) => { t += dt; wt.scale.x = wt.scale.z = 1 + Math.sin(t * 30) * 0.08; if (Math.random() < 0.5) fx.burst(V(0, 0.5, -1.1), { n: 1, color: '#c8ecff', speed: 1.6, size: 0.05, life: 0.5 }); spots.forEach((s, i) => { if (s.userData.germ) s.rotation.z = Math.sin(t * 6 + i) * 0.25; }); });
+    S.tick((dt) => { t += dt; wt.scale.x = wt.scale.z = 1.5 + Math.sin(t * 30) * 0.1; tap.rotation.y += (G.clamp(hand.position.x * 0.42, -0.75, 0.75) - tap.rotation.y) * Math.min(1, dt * 7); if (Math.random() < 0.7) fx.burst(V(Math.sin(tap.rotation.y) * 1.86, 0.85, -2.3 + Math.cos(tap.rotation.y) * 1.86), { n: 2, color: '#c8ecff', speed: 1.8, size: 0.06, life: 0.5 }); spots.forEach((s, i) => { if (s.userData.germ) s.rotation.z = Math.sin(t * 6 + i) * 0.25; }); });
     const rub = (q) => {
-      if (!q.down) return; const w = st.ground(q.x, q.y, 1); sponge.position.set(G.clamp(w.x, -2.8, 2.8), 1.25, G.clamp(w.z, -1.8, 2)); sponge.rotation.y = Math.sin(t * 18) * 0.4; const mv = Math.hypot(q.dx, q.dy); if (mv < 1) return;
-      if (t - last > 0.07) { last = t; G.sfx.scrub(); fx.puff(sponge.position, { size: 0.28, op: 0.8, life: 0.7, rise: 0.8, spread: 0.35, color: '#f2fbff' }); }
+      if (!q.down) return; const w = st.ground(q.x, q.y, 1); hand.position.set(G.clamp(w.x, -2.6, 2.6), 1.2, G.clamp(w.z, -1.6, 1.9)); if (me) hand.rotation.y = Math.sin(t * 18) * 0.4; else hand.children.forEach((h, i) => (h.position.z = 0.1 + Math.sin(t * 16 + i * PI) * 0.28)); const mv = Math.hypot(q.dx, q.dy); if (mv < 1) return;
+      if (t - last > 0.09) { last = t; G.sfx.scrub(); if (me) fx.puff(hand.position, { size: 0.28, op: 0.8, life: 0.7, rise: 0.8, spread: 0.35, color: '#f2fbff' }); else fx.burst(hand.position, { n: 3, color: ['#c8ecff', '#fff'], speed: 1.8, size: 0.06, life: 0.5 }); }
       for (let i = spots.length - 1; i >= 0; i--) { const s = spots[i], c = st.screen(s); if (Math.hypot(c.x - q.x, c.y - q.y) > 52) continue; s.userData.hp -= Math.min(0.34, mv * 0.012); s.scale.copy(s.userData.s0).multiplyScalar(Math.max(0.2, s.userData.hp)); if (s.userData.hp <= 0) { spots.splice(i, 1); S.g.remove(s); G.sfx.pop(); fx.burst(s.position, { n: 8, color: s.userData.germ ? ['#8a5fa8', '#fff'] : ['#fff', '#bfe9ff'], speed: 2 }); if (s.userData.germ) fx.text(s, '세균 퇴치!', 'g'); const k = 1 - spots.length / total; $('#wb').style.width = k * 100 + '%'; $('#wn').textContent = Math.round(k * 100) + '%'; } }
     };
     S.down(rub); S.move(rub); await S.until(() => !spots.length);
     G.sfx.perfect(); its.forEach((o) => fx.burst(o.position.clone().add(V(0, 1.2, 0)), { n: 12, color: ['#fff', '#ffe98a'], speed: 2.5, g: 2 })); await G.wait(0.8);
-    return { s: G.clamp(1.15 - t / 70, 0.7, 1), t: '반짝반짝 깨끗해요!', d: p.items[0] === 'hands' ? '비누 거품으로 30초! 손바닥, 손등, 손가락 사이, 손톱 밑까지 씻으면 세균이 거의 사라져요.' : '채소는 흐르는 물에 씻어야 흙과 세균이 떠내려가요. 썰기 전에 씻어야 영양이 덜 빠져요.' };
+    return { s: G.clamp(1.15 - t / 70, 0.7, 1), t: '반짝반짝 깨끗해요!', d: me ? '비누 거품으로 30초! 손바닥, 손등, 손가락 사이, 손톱 밑까지 씻으면 세균이 거의 사라져요.' : '채소는 <b>흐르는 물</b>에 손으로 살살 문질러 씻어요. 세제나 수세미는 쓰지 않아요. 썰기 전에 씻어야 영양이 덜 빠져요.' };
   };
 
   // ================= 3. 리듬 썰기 =================
