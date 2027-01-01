@@ -140,6 +140,7 @@
     [[-0.2, 0.1, 0.5], [0.15, -0.12, -0.4], [0.05, 0.16, 0.9]].forEach(([x, z, a]) => g.add(cap(0.022, 0.3, c2).ro(PI / 2, 0, a).at(x, 0.335, z).sz(1, 1, 0.5)));
     return g;
   };
+  M.kit = { bottle, tub, shaker, pouch, spice, meat, long, lay };
   const I = (G.ing = {
     carrot: () => { const g = grp(long((t) => 0.05 + 0.2 * Math.pow(Math.sin(Math.min(1, t * 1.15) * PI * 0.62), 0.8) * (t < 0.03 ? 0.4 : 1) * (t > 0.96 ? 0.6 : 1), 1.15, '#f5822a')); for (let i = 0; i < 5; i++) g.add(tor(0.185 + i * 0.006 - (i < 2 ? 0.03 : 0), 0.008, '#d9661a').ro(0, PI / 2, 0).at(-0.12 + i * 0.13, 0, 0)); [-0.5, 0, 0.5].forEach((a) => g.add(leaf(0.09, 0.5, GR).ro(0, 0, -PI / 2 + a * 0.8).at(0.52, 0, a * 0.1))); return lay(g); },
     radish: () => { const m = vg(long((t) => 0.03 + 0.29 * Math.sin(Math.pow(t, 0.75) * PI * 0.93) ** 0.55, 1.15, WH), [[0, WH], [0.6, WH], [0.95, '#a6cf6b']], 'x', { r: 0.4 }); return lay(grp(m, [-0.6, -0.1, 0.4].map((a) => leaf(0.1, 0.42, GR).ro(0, 0, -PI / 2 + a).at(0.52, 0, a * 0.12)))); },

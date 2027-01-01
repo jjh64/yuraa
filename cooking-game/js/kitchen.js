@@ -44,7 +44,7 @@
     if (from > 0 && G.S.progress && G.S.progress.id === id) X.scores = G.S.progress.sc.slice();
     else {
       from = 0; await G.wait(0.2); G.guest.userData.jump(2, 0.5); G.sfx.pop(); U.say(`<b>${an.n}</b> ${r.want}`, me); G.guest.userData.talk(2);
-      U.panel(`<div class="card row" style="justify-content:flex-start;gap:14px"><img alt="" src="${U.dish(id)}" style="width:92px;margin:-8px 0"><div style="flex:1"><h3 style="font-size:25px;color:var(--bl)">${r.n}</h3><p style="font-size:16px">${r.land || G.LAND[r.c].n} 요리, ${r.steps.length}단계${G.daily() === id ? '. 오늘의 주문이라 동전 두 배!' : ''}</p></div></div><div class="row"><button class="btn" id="go">앞치마 두르고 시작!</button></div>`); await G.press('go');
+      U.panel(`<div class="card row" style="justify-content:flex-start;gap:14px"><img alt="" src="${U.dish(id)}" style="width:92px;margin:-8px 0"><div style="flex:1"><h3 style="font-size:25px;color:var(--bl)">${r.n}</h3><p style="font-size:16px">${r.m ? G.ING[r.m].n + ' 주인공' : (r.land || G.LAND[r.c].n)} 요리, ${r.steps.length}단계${G.daily() === id ? '. 오늘의 주문이라 동전 두 배!' : ''}</p></div></div><div class="row"><button class="btn" id="go">앞치마 두르고 시작!</button></div>`); await G.press('go');
       if (r.steps[0].type !== 'wash') { U.say('요리 전에는 손 씻기! 쓱싹쓱싹, <b>준비 끝!</b>', { mood: 'joy' }); U.panel(''); G.mong.userData.jump(1, 0.6, true); G.sfx.splash(); for (let i = 0; i < 10; i++) fx.puff(G.mong.position.clone().add(V(0, 0.9, 0.7)), { size: 0.35, op: 0.9, spread: 0.6 }); await G.wait(1.5); }
     }
     for (let i = from; i < r.steps.length; i++) {
@@ -58,7 +58,7 @@
   const serve = async (r, X, me, an, before) => {
     const avg = X.scores.reduce((a, b) => a + b, 0) / Math.max(1, X.scores.length), n = toStars(avg); U.stepBar(0); U.panel(''); U.chip('');
     G.guest.position.set(1.15, -1.1, -4.9); G.guest.rotation.y = -0.1; G.mong.position.set(-1.9, 0, -3.1); st.frame({ x: -0.1, y: 1, z: -3, w: 6, h: 4.4, pitch: 0.3 }, 0.8);
-    const d = X.dish || G.fullDish(r.id); G.guest.parent.add(d); d.rotation.set(0, 0, 0); d.position.set(-1, 0, -1.6); d.scale.setScalar(0.72); U.say('손님, 맛있게 드세요!'); let on = true; const tk = () => { if (on && Math.random() < 0.12 && !['sushi', 'salad', 'kimchi', 'gimbap'].includes(r.id)) fx.puff(d.position.clone().add(V(0, 0.5, 0)), { size: 0.7, op: 0.35, spread: 0.4 }); }; st.ticks.add(tk);
+    const d = X.dish || G.fullDish(r.id); G.guest.parent.add(d); d.rotation.set(0, 0, 0); d.position.set(-1, 0, -1.6); d.scale.setScalar(0.72); U.say('손님, 맛있게 드세요!'); let on = true; const tk = () => { if (on && Math.random() < 0.12 && !r.cold) fx.puff(d.position.clone().add(V(0, 0.5, 0)), { size: 0.7, op: 0.35, spread: 0.4 }); }; st.ticks.add(tk);
     await G.wait(0.5); G.sfx.whoosh(); await G.to(d.position, { x: 1.15, z: -3.05 }, 0.8, G.ease.io); G.guest.userData.mood('wow'); await G.wait(0.6);
     for (let i = 0; i < 3; i++) { G.sfx.munch(); G.guest.userData.talk(0.4); await G.to(G.guest.rotation, { x: 0.22 }, 0.2); await G.to(G.guest.rotation, { x: 0 }, 0.25); } on = false; st.ticks.delete(tk);
     G.guest.userData.mood('joy'); G.guest.userData.jump(3, 0.6); G.mong.userData.mood('joy'); G.mong.userData.jump(3, 0.7, true); for (let i = 0; i < 9; i++) setTimeout(() => fx.burst(V(1.15 + G.rand(-0.8, 0.8), 1.9, -4.2), { n: 3, color: ['#ff6f91', '#ff9fb5'], speed: 1.6, g: -1, size: 0.12, life: 1.2 }), i * 90);
@@ -71,11 +71,11 @@
     // 정산
     const S = G.S, day = G.daily() === r.id && S.day !== G.today(), first = !S.stars[r.id], coin = (n * 10 + got * 10 + (first ? 20 : 0)) * (day ? 2 : 1); if (day) S.day = G.today(); S.coins += coin; S.stars[r.id] = Math.max(S.stars[r.id] || 0, n); const nt = r.tech.filter((t) => !S.tech[t]); r.tech.forEach((t) => (S.tech[t] = 1)); S.progress = null;
     if (X.photo) { S.album.push({ n: r.n, img: X.photo, s: n }); if (S.album.length > 24) S.album.shift(); } G.save();
-    const L = G.recipes.filter((x) => x.c === r.c), nx = L[L.indexOf(r) + 1], lands = Object.keys(G.LAND).filter((k) => G.landOpen(k) && !before.lands.includes(k)); U.say(''); U.panel('');
-    const news = [...nt.map((t) => `조리법 카드: ${G.TECH[t].n}`), ...(first && nx ? [`새 요리 열림: ${nx.n}`] : []), ...lands.map((k) => `${G.LAND[k].full} 열림!`), ...(first ? ['퓨전 재료 추가'] : [])];
+    const L = G.recipes.filter((x) => x.c === r.c && x.m === r.m), nx = L[L.indexOf(r) + 1], lands = Object.keys(G.LAND).filter((k) => G.landOpen(k) && !before.lands.includes(k)); U.say(''); U.panel('');
+    const news = [...nt.map((t) => `조리법 카드: ${G.TECH[t].n}`), ...(first && nx ? [`새 요리 열림: ${nx.n}`] : []), ...lands.map((k) => `${G.LAND[k].full} 열림!`), ...(first && r.gift.length ? ['퓨전 재료 추가'] : [])];
     const s = U.sheet(`<h2>${r.n} 완성!</h2><p class="sub">${G.rank().n} 몽이와 함께 만들었어요</p><div class="result"><div><img class="pic" alt="내가 만든 ${r.n}" src="${X.photo || U.dish(r.id)}"></div><div>${U.stars(n)}<div class="gain"><span>${U.ic('coin')}+${coin}${day ? ' (오늘의 주문 두 배)' : ''}</span>${news.map((t) => `<span>${t}</span>`).join('')}</div><p>오늘 알게 된 것</p><ul>${learn(r).map((t) => `<li>${t}</li>`).join('')}</ul></div></div><div class="acts"><button class="btn" data-n>${nx && first ? '다음 요리' : '다른 요리 보기'}</button><button class="btn w" data-h>집에서 만들기</button><button class="btn w" data-r>다시 만들기</button></div>`, { lock: 1, live: 1 });
     for (let i = 0; i < n; i++) setTimeout(() => G.sfx.star(i), 250 + i * 260); setTimeout(() => G.sfx.coin(), 1100); G.probe = { type: 'result', id: r.id, n };
-    $('[data-n]', s.el).onclick = () => { s.close(); if (nx && first) G.play(nx.id); else G.goHub(r.c, true); }; $('[data-r]', s.el).onclick = () => { s.close(); G.play(r.id); };
+    $('[data-n]', s.el).onclick = () => { s.close(); if (nx && first) G.play(nx.id); else G.goHub(r.c, true, r.m); }; $('[data-r]', s.el).onclick = () => { s.close(); G.play(r.id); };
     $('[data-h]', s.el).onclick = () => { const h = $('.homebox', s.el); if (h) { h.remove(); return; } s.el.insertAdjacentHTML('beforeend', `<div class="homebox home" style="background:var(--soft);border-radius:22px;padding:14px 18px;margin-top:14px"><h3 style="font-size:22px">어른과 함께 ${r.n} 만들기</h3>${homeList(r)}</div>`); $('.homebox', s.el).scrollIntoView({ behavior: 'smooth' }); };
   };
   const learn = (r) => [...r.steps.filter((p) => p.why || p.end || (p.done && p.effect !== 'paint')).map((p) => p.why || p.done || p.end), ...r.quiz.map((q) => q.w)].slice(0, 3).map((d) => { const t = d.split(/(?<=[.!?]) /); return t[0].length < 22 && t[1] ? t[0] + ' ' + t[1] : t[0]; });

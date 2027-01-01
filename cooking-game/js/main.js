@@ -21,14 +21,15 @@
     $('#pv').onclick = () => go(cur - 1); $('#nxt').onclick = () => go(cur + 1); $('#ent').onclick = enter; const c = $('#cont'); if (c) c.onclick = () => G.play(pr.id, G.S.progress.i); G.probe = { type: 'hub' };
   };
   const enter = () => { if (!G.landOpen(K[cur])) return; if (K[cur] === 'lab') G.openLab(); else menu(K[cur]); };
-  const menu = (k) => {
+  const menu = (k, th = 'egg') => {
     const L = G.LAND[k], day = G.daily(), LV = ['', '쉬움', '보통', '도전'];
-    const s = U.sheet(`<h2>${L.full}</h2><p class="sub">${L.d}. 어떤 요리를 만들까요?</p><div class="grid">${G.recipes.filter((r) => r.c === k).map((r) => { const o = G.recipeOpen(r.id); return `<button class="dish ${o ? '' : 'lock'}" data-r="${r.id}">${o && day === r.id && G.S.day !== G.today() ? '<span class="tag">오늘의 주문, 동전 두 배</span>' : ''}<img alt="" src="${U.dish(r.id)}"><h3>${o ? r.n : '앞 요리를 완성하면 열려요'}</h3><small>${o ? `${r.land ? r.land + ', ' : ''}${LV[r.lv]}, ${r.tech.map((t) => G.TECH[t].n).join(', ')}` : ''}</small>${U.stars(G.S.stars[r.id] || 0)}</button>`; }).join('')}</div>${G.recipes.some((r) => r.c === k && G.S.stars[r.id]) ? `<div class="acts">${G.recipes.filter((r) => r.c === k && G.S.stars[r.id]).map((r) => `<button class="btn w" data-home="${r.id}">집에서 만드는 ${r.n}</button>`).join('')}</div>` : ''}`);
-    s.el.addEventListener('click', (e) => { const h = e.target.closest('[data-home]'), b = e.target.closest('[data-r]'); if (h) G.homeCard(G.recipe[h.dataset.home]); if (b) { if (!G.recipeOpen(b.dataset.r)) { G.sfx.bad(); return; } s.close(); G.play(b.dataset.r); } });
+    const TH = k === 'item' ? Object.keys(G.THEME) : null, rs = G.recipes.filter((r) => r.c === k && (!TH || r.m === th));
+    const s = U.sheet(`<h2>${L.full}</h2>${TH ? `<div class="tabs theme">${TH.map((t) => `<button data-th="${t}" class="${t === th ? 'on' : ''}"><img alt="" src="${U.ing(t)}">${G.ING[t].n}</button>`).join('')}</div><p class="sub">${G.THEME[th]}</p>` : `<p class="sub">${L.d}. 어떤 요리를 만들까요?</p>`}<div class="grid">${rs.map((r) => { const o = G.recipeOpen(r.id); return `<button class="dish ${o ? '' : 'lock'}" data-r="${r.id}">${o && day === r.id && G.S.day !== G.today() ? '<span class="tag">오늘의 주문, 동전 두 배</span>' : ''}<img alt="" src="${U.dish(r.id)}"><h3>${o ? r.n : '앞 요리를 완성하면 열려요'}</h3><small>${o ? `${r.land ? r.land + ', ' : ''}${LV[r.lv]}, ${r.tech.map((t) => G.TECH[t].n).join(', ')}` : ''}</small>${U.stars(G.S.stars[r.id] || 0)}</button>`; }).join('')}</div>${rs.some((r) => G.S.stars[r.id]) ? `<div class="acts">${rs.filter((r) => G.S.stars[r.id]).map((r) => `<button class="btn w" data-home="${r.id}">집에서 만드는 ${r.n}</button>`).join('')}</div>` : ''}`);
+    s.el.addEventListener('click', (e) => { const h = e.target.closest('[data-home]'), b = e.target.closest('[data-r]'), t = e.target.closest('[data-th]'); if (t && t.dataset.th !== th) { G.sfx.tap(); s.close(); menu(k, t.dataset.th); return; } if (h) G.homeCard(G.recipe[h.dataset.home]); if (b) { if (!G.recipeOpen(b.dataset.r)) { G.sfx.bad(); return; } s.close(); G.play(b.dataset.r); } });
   };
-  G.goHub = async (land, openMenu) => {
+  G.goHub = async (land, openMenu, th) => {
     G.newSession(); if (G.cur) G.cur.close(); U.chip(''); U.hideToast(); if (land) cur = Math.max(0, K.indexOf(land));
-    await U.iris(async () => { G.leaveKitchen(); build(); start(); }); if (openMenu && land && land !== 'lab') menu(land);
+    await U.iris(async () => { G.leaveKitchen(); build(); start(); }); if (openMenu && land && land !== 'lab') menu(land, th);
   };
   const start = () => {
     G.where = 'hub'; ang = tgt = (-cur / K.length) * PI * 2; U.hubBar(); st.frame({ x: 0, y: 1.35, z: 4.9, w: 5.4, h: 4.6, pitch: 0.36, yaw: 0 }, 0); G.audio.play('map'); U.say(''); G.hubPanel();

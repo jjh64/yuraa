@@ -28,7 +28,7 @@
   };
   U.ing = (id) => U.thumb('i' + id, () => G.makeIng(id));
   U.top = (id) => U.thumb('t' + id, () => (G.isDraw(id) ? G.M.grp([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => G.makeTop(id).at(i * 0.09, 0, Math.sin(i * 0.9) * 0.14))) : G.makeTop(id)), { pitch: 0.8 });
-  U.dish = (id) => U.thumb('d' + id, () => G.fullDish(id), { pitch: 0.75, fit: ['gimbap', 'sushi'].includes(id) ? 0.94 : 0.78, size: 340 });
+  U.dish = (id) => U.thumb('d' + id, () => G.fullDish(id), { pitch: 0.75, fit: ['gimbap', 'sushi', 'eggroll', 'onigiri'].includes(id) ? 0.94 : 0.78, size: 340 });
   U.hat = (id) => U.thumb('h' + id, () => G.hats[id].f());
   U.guest = (id) => U.thumb('g' + id, () => G.makeAnimal(id).userData.head.clone(), { pitch: 0.05, yaw: 0.15, fit: 0.72 });
   U.mong = () => U.thumb('mong' + G.S.hat, () => G.makeMong(), { pitch: 0.06, yaw: 0.2, fit: 0.62 });

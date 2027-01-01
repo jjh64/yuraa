@@ -1,5 +1,5 @@
 'use strict';
-/* 데이터: 재료 도감, 맛, 조리법, 나라, 16가지 요리, 퀴즈. 글을 고치려면 이 파일만 보면 된다. */
+/* 데이터: 재료 도감, 맛, 조리법, 나라, 기본 요리 16가지와 퀴즈. 늘어난 요리는 menu.js에 있다. */
 (() => {
   // ---------- 맛 ----------
   G.TASTE = {
@@ -11,6 +11,7 @@
     salt: { salty: 2 }, sugar: { sweet: 2 }, vinegar: { sour: 2 }, soy: { salty: 1, umami: 1 }, gochujang: { hot: 1, sweet: 1, umami: 1 }, doenjang: { salty: 1, umami: 2 },
     miso: { salty: 1, umami: 2 }, chiliflake: { hot: 2 }, sesameoil: { aroma: 2 }, sesame: { aroma: 1 }, fishsauce: { salty: 1, umami: 2 }, garlic: { hot: 1, aroma: 1 },
     pepper: { hot: 1 }, oliveoil: { aroma: 2 }, lime: { sour: 2 }, lemon: { sour: 2 }, turmeric: { aroma: 1 }, cumin: { aroma: 2 }, coriander: { aroma: 1, sour: 1 }, ginger: { hot: 1, aroma: 1 },
+    saeujeot: { salty: 2, umami: 1 }, pear: { sweet: 1 }, basil: { aroma: 1 }, mirin: { sweet: 1, umami: 1 }, kecap: { sweet: 2, salty: 1, umami: 1 }, doubanjiang: { hot: 1, salty: 1, umami: 1 }, tahini: { aroma: 2 }, huajiao: { aroma: 1, hot: 1 }, tamarind: { sour: 2 }, butter: { aroma: 1, umami: 1 }, milk: { sweet: 1 }, kelp: { umami: 2 },
   };
   G.SPOON = { // 양념을 처음 넣을 때 알려 주는 비밀
     salt: '소금은 짠맛! 아주 조금만 넣어도 다른 맛까지 또렷해져요.', sugar: '설탕은 알갱이가 커서 천천히 스며요. 그래서 소금보다 먼저 넣는 요리가 많아요.', vinegar: '식초는 새콤한 신맛! 세균이 자라는 것도 막아 줘요.',
@@ -18,6 +19,7 @@
     chiliflake: '매운 건 사실 맛이 아니라 혀가 느끼는 "뜨겁다!" 신호예요.', sesameoil: '참기름은 볶은 참깨를 꾹 짠 기름. 향이 날아가니 마지막에 넣어요.', sesame: '깨는 살짝 부수면 향이 훨씬 진해져요.', fishsauce: '액젓은 생선을 소금에 삭힌 물이에요. 감칠맛 대장!',
     garlic: '마늘은 다질수록 톡 쏘는 향이 강해져요.', pepper: '후추는 톡 쏘는 매운 향! 옛날엔 금처럼 귀했어요.', oliveoil: '올리브 열매를 짠 기름이에요. 풀 향기가 나요.', lime: '라임즙은 상큼한 신맛! 고기 냄새도 잡아 줘요.', lemon: '레몬의 신맛은 침이 고이게 해요.',
     turmeric: '강황은 카레를 노랗게 물들이는 뿌리 가루예요.', cumin: '쿠민은 카레와 타코에서 나는 바로 그 향이에요.', coriander: '고수 씨앗은 상큼한 귤 냄새가 나요.', ginger: '생강은 알싸한 향으로 비린내를 잡아요.',
+    saeujeot: '새우젓은 작은 새우를 소금에 삭힌 거예요. 짭짤하고 시원해요.', pear: '배즙은 고기를 부드럽게 하고 은은하게 달아요.', basil: '바질은 손으로 뜯어야 향이 살아요.', mirin: '미림은 은은한 단맛과 반짝이는 윤기를 줘요.', kecap: '케찹마니스는 달콤한 인도네시아 간장이에요.', doubanjiang: '두반장은 기름에 볶으면 빨간 기름이 나와요.', tahini: '타히니는 참깨를 곱게 간 거예요. 고소함 대장!', huajiao: '화자오는 혀를 찌릿찌릿하게 해요.', tamarind: '타마린드는 태국의 새콤함! 식초보다 부드러워요.', butter: '버터는 우유의 지방! 고소한 향이 나요.', milk: '우유에는 젖당이라는 은은한 단맛이 있어요.', kelp: '다시마 국물에는 감칠맛이 가득해요.',
   };
 
   // ---------- 재료 도감: [이름, 분류, 알아보기, 수수께끼] ----------
@@ -81,6 +83,19 @@
     oliveoil: ['올리브유', '기름', '올리브 열매를 짜서 만든 지중해의 기름이에요.', '지중해 열매를 짠 연두색 기름이에요.'], fishsauce: ['액젓', '발효', '멸치 같은 생선을 소금에 오래 삭힌 물이에요.', '생선을 소금에 삭힌 짭짤한 물! 김치에 넣어요.'],
     salt: ['소금', '양념', '바닷물을 말리거나 땅에서 캐내요. 물을 끌어당기는 힘이 있어요.', '바다에서 온 짭짤한 하얀 가루예요.'], sugar: ['설탕', '양념', '사탕수수나 사탕무의 즙을 졸여 만들어요.', '솜사탕을 만드는 달콤한 하얀 가루예요.'], pepper: ['후추', '향신료', '덩굴 열매를 말린 거예요.', '재채기 에취! 까만 가루예요.'],
     chiliflake: ['고춧가루', '향신료', '빨간 고추를 말려 빻은 가루예요.', '고추를 말려 빻은 빨간 가루! 김치를 빨갛게 해요.'], sesame: ['깨', '씨앗', '아주 작은 씨앗인데 기름이 절반이나 들어 있어요.', '아주아주 작고 고소한 씨앗이에요.'],
+    gosari: ['고사리', '산나물', '봄에 돋는 어린 순이에요. 꼭 삶아서 우려낸 다음 먹어야 해요.', '아기 주먹처럼 돌돌 말린 갈색 산나물!'], doraji: ['도라지', '뿌리채소', '소금에 주물러 씻으면 쓴맛이 빠져요. 보라색 별 모양 꽃이 펴요.', '노래에도 나오는 하얀 뿌리! 보라색 별꽃이 펴요.'],
+    saeujeot: ['새우젓', '발효', '작은 새우를 소금에 절여 삭힌 젓갈이에요.', '아주 작은 분홍 새우를 소금에 삭혔어요.'], miyeok: ['미역', '해조류', '마른 미역은 물을 만나면 몇 배로 커져요!', '생일날 국으로 먹는 미끌미끌한 바다풀!'],
+    ricecake: ['가래떡', '곡물', '멥쌀가루를 쪄서 길게 뽑은 떡이에요.', '하얗고 길쭉하고 쫄깃쫄깃한 떡!'], glassnoodle: ['당면', '곡물', '고구마 전분으로 만들어 익으면 투명해져요.', '익히면 유리처럼 투명해지는 국수예요.'],
+    pear: ['배', '열매', '배즙에는 고기를 부드럽게 하는 효소가 들어 있어요.', '노란 갈색 껍질에 점이 콕콕! 아삭하고 달콤해요.'], eggplant: ['가지', '열매채소', '속이 스펀지 같아서 기름과 소스를 쏙쏙 빨아들여요.', '반짝반짝 보라색 옷을 입은 길쭉한 채소!'],
+    breadcrumb: ['빵가루', '곡물', '빵을 부순 가루예요. 튀기면 바삭한 옷이 돼요.', '빵을 잘게 부순 가루! 돈가스 겉옷이에요.'], chickpea: ['병아리콩', '콩', '콩에 병아리 부리처럼 뾰족한 코가 있어요.', '병아리 부리가 달린 동그란 콩!'],
+    peanut: ['땅콩', '콩', '꽃이 진 다음 땅속으로 들어가 열매를 맺어요.', '땅속에서 열리는 고소한 콩이에요.'], tamarind: ['타마린드', '열매', '갈색 꼬투리 속에 새콤달콤한 과육이 들어 있어요.', '태국 요리를 새콤하게 하는 갈색 꼬투리 열매!'],
+    cheese: ['치즈', '유제품', '우유를 굳혀 소금에 절이고 오래 익혀요. 로마의 페코리노는 양젖 치즈예요.', '우유를 굳혀 오래 익힌 노란 세모!'], guanciale: ['관찰레', '고기', '돼지 볼살을 소금에 절여 말린 이탈리아 고기예요.', '돼지 볼살을 소금에 절여 말린 이탈리아 고기!'],
+    butter: ['버터', '유제품', '우유 크림을 계속 흔들면 지방이 뭉쳐 버터가 돼요.', '우유 크림을 흔들어 만든 노란 네모!'], mung: ['숙주', '싹채소', '녹두에서 자란 싹이에요. 콩나물보다 머리가 작아요.', '녹두에서 자란 하얀 싹이에요. 콩나물 아니에요!'],
+    ginseng: ['인삼', '뿌리채소', '사람 모양을 닮아서 인삼이라고 불러요.', '사람처럼 팔다리가 달린 뿌리예요.'], jujube: ['대추', '열매', '말리면 주름이 지고 아주 달콤해져요.', '빨갛고 쪼글쪼글! 삼계탕 속에 동동 떠 있어요.'],
+    ume: ['우메보시', '절임', '매실을 소금에 절여 말린 일본 절임이에요. 정말 셔요!', '주먹밥 속에 쏙! 아주 신 빨간 매실 절임이에요.'], mirin: ['미림', '양념', '찹쌀로 만든 달콤한 조리용 술이에요. 반짝반짝 윤기를 내요.', '일본 요리에 윤기와 단맛을 내는 노란 물이에요.'],
+    kecap: ['케찹마니스', '발효', '인도네시아의 달콤하고 걸쭉한 간장이에요.', '인도네시아의 까맣고 달콤한 간장!'], doubanjiang: ['두반장', '발효', '누에콩과 고추를 발효한 쓰촨의 매운 장이에요.', '누에콩과 고추로 만든 쓰촨의 빨간 장!'],
+    tahini: ['타히니', '양념', '참깨를 곱게 간 중동의 고소한 소스예요.', '참깨를 곱게 갈아 만든 고소한 소스!'], nigari: ['간수', '양념', '소금에서 나온 쓴 물이에요. 콩물을 몽글몽글 굳혀요.', '콩물을 두부로 굳히는 마법의 물!'],
+    huajiao: ['화자오', '향신료', '매운 게 아니라 혀가 찌릿찌릿 떨리는 느낌이 나요!', '혀가 찌릿찌릿! 쓰촨의 산초 열매예요.'], garam: ['가람마살라', '향신료', '여러 향신료를 섞은 인도의 가루예요.', '인도 집집마다 비법이 다른 향신료 가루!'], stickyrice: ['찹쌀', '곡물', '보통 쌀보다 훨씬 쫀득쫀득해요.', '인절미를 만드는 쫀득한 쌀이에요.'],
     turmeric: ['강황', '향신료', '카레의 노란색을 내는 뿌리 가루예요. 옷에 묻으면 잘 안 지워져요!', '카레를 노랗게 만드는 가루예요.'], cumin: ['쿠민', '향신료', '카레와 타코의 이국적인 향이 여기서 나요.', '카레와 타코 냄새의 주인공인 갈색 가루예요.'], coriander: ['고수씨', '향신료', '고수의 씨앗이에요. 잎과 달리 상큼한 향이 나요.', '고수의 씨앗을 빻은 가루예요.'],
   };
   G.ING = {};
@@ -90,6 +105,7 @@
   G.TECH = {
     raw: { n: '생으로 먹기', t: '0℃ 근처', how: '불을 쓰지 않아요', d: '재료 그대로의 맛! 대신 아주 신선해야 하고, 깨끗이 씻고 차갑게 보관해야 해요.', c: '#5cc3e8' },
     brine: { n: '절이기', t: '불 없이', how: '삼투압', d: '소금이 채소 속의 물을 끌어내요. 숨이 죽고 간이 배고 오래 보관할 수 있어요.', c: '#4f8fe0' },
+    muchim: { n: '무치기', t: '불 없이', how: '손으로 버무리기', d: '데치거나 삶은 채소를 양념에 조물조물! 채소의 색과 맛이 살아 있는 한국의 나물이에요.', c: '#7fb54a' },
     ferment: { n: '발효하기', t: '4~45℃', how: '미생물', d: '좋은 미생물이 재료를 먹고 새로운 맛을 만들어요. 나쁜 균이 이기면 썩는 것!', c: '#8a6fd0' },
     steam: { n: '찌기', t: '100℃', how: '뜨거운 김', d: '수증기로 감싸 익혀요. 물에 안 닿아서 맛과 영양이 덜 빠져나가요.', c: '#6fbfb0' },
     boil: { n: '삶기와 끓이기', t: '100℃', how: '대류', d: '뜨거운 물이 빙글빙글 돌며 익혀요. 물은 아무리 세게 끓여도 100℃쯤이에요.', c: '#3fa35a' },
@@ -116,28 +132,32 @@
     jp: { n: '일식', full: '일식 초밥섬', d: '생선과 감칠맛 국물의 나라', col: '#28407f', need: 0 },
     eu: { n: '양식', full: '양식 피자섬', d: '반죽과 오븐, 치즈의 나라', col: '#3b8f4f', need: 0 },
     world: { n: '세계 음식', full: '세계 향신료섬', d: '멕시코, 인도, 베트남의 맛', col: '#e0486e', need: 4 },
+    item: { n: '재료 탐험', full: '재료 주인공섬', d: '한 가지 재료로 여러 요리를 배워요', col: '#e89a2c', need: 0 },
     lab: { n: '퓨전 연구소', full: '퓨전 연구소', d: '나만의 새 요리를 발명해요', col: '#ef7a2a', need: 3 },
   };
 
-  // ---------- 고명 이름 ----------
-  G.TOPN = { nSpinach: '시금치', nCarrot: '당근', nSprout: '콩나물', nMushroom: '버섯', nRadish: '무', nEgg: '달걀지단', nBeef: '소고기', friedEgg: '달걀 프라이', gochujang: '고추장', sesame: '깨', scallion: '대파', chiliRing: '고추', gimbap: '김밥', danmuji: '단무지', kimchi: '김치', tofu: '두부', zucchini: '애호박', peas: '완두콩', carrotDice: '당근', dumpling: '만두', soyDish: '간장 종지', pork: '돼지 튀김', sauceSweet: '새콤달콤 소스', pineapple: '파인애플', cucumber: '오이', paprika: '파프리카', nigiri: '연어초밥', wasabi: '고추냉이', gari: '생강절임', sauceBrown: '갈색 소스', mayo: '마요네즈', bonito: '가쓰오부시', aonori: '파래 가루', halfEgg: '반숙 달걀', noriSheet: '김', corn: '옥수수', chashu: '차슈', nSprout2: '숙주', tomatoSauce: '토마토 소스', mozz: '모차렐라', basil: '바질', basilTop: '바질', olive: '올리브', mushroomS: '양송이', meatball: '미트볼', parmesan: '치즈 가루', tomatoW: '토마토', leafG: '상추', radishS: '래디시', dressing: '드레싱', beefT: '소고기', tomatoD: '토마토', guac: '과카몰리', cilantro: '고수', limeW: '라임', hotsauce: '매운 소스', sourcream: '사워크림', cabbageS: '양배추', chickenC: '닭고기', yogurtS: '요거트', naan: '난', cashew: '캐슈넛', beefSlice: '소고기', rawBeef: '얇은 소고기', onionS: '양파', strawberryT: '딸기', flower: '꽃', shrimpT: '새우', salmonT: '연어', mushT: '버섯' };
+  // 재료 주인공섬의 주인공들
+  G.THEME = { egg: '달걀 하나로 이렇게 많은 요리를? 온도와 시간에 따라 모습이 바뀌어요.', potato: '포슬포슬, 바삭바삭! 감자의 비밀은 전분이에요.', tofu: '콩이 두부가 되고, 두부가 요리가 돼요.', chicken: '삶고, 굽고, 튀기고, 졸이고! 불에 따라 맛이 달라져요.' };
 
-  // ---------- 요리 16가지 ----------
+  // ---------- 고명 이름 ----------
+  G.TOPN = Object.assign({ nSpinach: '시금치', nCarrot: '당근', nSprout: '콩나물', nMushroom: '버섯', nRadish: '무', nEgg: '달걀지단', nBeef: '소고기', friedEgg: '달걀 프라이', gochujang: '고추장', sesame: '깨', scallion: '대파', chiliRing: '고추', gimbap: '김밥', danmuji: '단무지', kimchi: '김치', tofu: '두부', zucchini: '애호박', peas: '완두콩', carrotDice: '당근', dumpling: '만두', soyDish: '간장 종지', pork: '돼지 튀김', sauceSweet: '새콤달콤 소스', pineapple: '파인애플', cucumber: '오이', paprika: '파프리카', nigiri: '연어초밥', wasabi: '고추냉이', gari: '생강절임', sauceBrown: '갈색 소스', mayo: '마요네즈', bonito: '가쓰오부시', aonori: '파래 가루', halfEgg: '반숙 달걀', noriSheet: '김', corn: '옥수수', chashu: '차슈', nSprout2: '숙주', tomatoSauce: '토마토 소스', mozz: '모차렐라', basil: '바질', basilTop: '바질', olive: '올리브', mushroomS: '양송이', meatball: '미트볼', parmesan: '치즈 가루', tomatoW: '토마토', leafG: '상추', radishS: '래디시', dressing: '드레싱', beefT: '소고기', tomatoD: '토마토', guac: '과카몰리', cilantro: '고수', limeW: '라임', hotsauce: '매운 소스', sourcream: '사워크림', cabbageS: '양배추', chickenC: '닭고기', yogurtS: '요거트', naan: '난', cashew: '캐슈넛', beefSlice: '소고기', rawBeef: '얇은 소고기', onionS: '양파', strawberryT: '딸기', flower: '꽃', shrimpT: '새우', salmonT: '연어', mushT: '버섯' }, G.TOPN);
+
+  // ---------- 기본 요리 16가지 ----------
   const R = [
     // ===== 한식 =====
-    { id: 'bibimbap', c: 'kr', n: '비빔밥', lv: 1, guest: 'rabbit', want: '무지개처럼 알록달록한 밥이 먹고 싶어요!', tech: ['boil', 'stirfry'], gift: ['rice', 'gochujang', 'egg'],
+    { id: 'bibimbap', c: 'kr', n: '비빔밥', lv: 1, guest: 'rabbit', want: '무지개처럼 알록달록한 밥이 먹고 싶어요!', tech: ['boil', 'muchim'], gift: ['rice', 'gochujang', 'egg'],
       steps: [
-        { type: 'pick', need: ['carrot', 'spinach', 'sprout', 'egg'], decoy: ['strawberry', 'nori', 'salmon', 'corn'] },
-        { type: 'wash', items: ['spinach', 'carrot', 'sprout'] },
-        { type: 'cut', items: [{ id: 'carrot', style: '채', n: 7 }] },
-        { type: 'heat', t: '시금치 데치기', method: 'boil', q: '시금치를 부드럽게 하려면?', opts: ['boil', 'fry', 'oven'], food: 'spinach', phases: [{ zone: [0.55, 0.85], t: 5, say: '팔팔 끓는 물에 잠깐만! 데치기는 짧을수록 색이 예뻐요.' }], why: '끓는 물에 살짝 데치면 숨이 죽고 초록색이 더 선명해져요. 오래 삶으면 색도 영양도 빠져나가요.', wrong: { fry: '튀기면 시금치가 과자처럼 부서져요!', oven: '오븐에서는 바싹 말라 버려요!' } },
-        { type: 'heat', t: '채소 볶기', method: 'stirfry', food: 'vegStir', toss: 4, phases: [{ zone: [0.55, 0.82], t: 8, say: '센 불에 휙휙! 기름이 당근의 주황색 영양을 꺼내 줘요.' }], why: '당근의 베타카로틴은 기름에 녹아요. 그래서 볶으면 몸에 더 잘 흡수돼요.' },
-        { type: 'season', t: '고추장 양념', goal: { gochujang: 2, sesameoil: 1, sugar: 1 }, extra: ['vinegar', 'salt'] },
-        { type: 'plate', base: 'bibimbap', t: '다섯 가지 색 담기', say: '빨강, 노랑, 초록, 하양, 검정! 옛날부터 다섯 색을 골고루 먹으면 건강하다고 믿었어요.', tops: ['nSpinach', 'nCarrot', 'nSprout', 'nMushroom', 'nEgg', 'nBeef', 'friedEgg', 'gochujang', 'sesame'], min: 5, show: [['nSpinach', 0.62, -0.38], ['nCarrot', 0.7, 0.3], ['nSprout', 0, 0.72], ['nMushroom', -0.68, 0.32], ['nBeef', -0.62, -0.38], ['nEgg', 0, -0.72], ['friedEgg', 0, 0, 0], ['gochujang', 0.34, 0.05], ['sesame', 0.1, 0.2]] },
+        { type: 'pick', need: ['spinach', 'sprout', 'gosari', 'doraji', 'beef'], decoy: ['strawberry', 'salmon', 'pasta'] },
+        { type: 'wash', items: ['spinach', 'sprout'] },
+        { type: 'heat', t: '시금치 데치기', method: 'boil', name: '데치기', q: '시금치나물의 첫걸음! 시금치를 어떻게 할까?', opts: ['boil', 'fry', 'oven'], food: 'spinach', phases: [{ zone: [0.55, 0.85], t: 5, say: '팔팔 끓는 물에 잠깐만! 데치기는 짧을수록 색이 예뻐요.' }], why: '끓는 물에 살짝 데치면 숨이 죽고 초록색이 더 선명해져요. 찬물에 헹궈 꼭 짜면 나물 준비 끝!', wrong: { fry: '튀기면 시금치가 과자처럼 부서져요!', oven: '오븐에서는 바싹 말라 버려요!' } },
+        { type: 'heat', t: '콩나물 삶기', method: 'boil', food: 'sprout', phases: [{ zone: [0.5, 0.8], t: 6, say: '아삭아삭해질 때까지 삶아요. 콩 비린내가 사라져요.' }], why: '콩나물은 뚜껑을 처음부터 끝까지 덮거나, 처음부터 끝까지 열어요. 그래야 비린내가 안 나요.' },
+        { type: 'season', t: '나물 양념', goal: { soy: 1, sesameoil: 1, sesame: 1 }, extra: ['sugar', 'vinegar'] },
+        { type: 'beat', model: 'namul', top: 'nSpinach', n: 5, t: '조물조물 나물 무치기', say: '손끝으로 가볍게! 원이 겹칠 때 조물조물.', why: '데치거나 삶은 채소를 양념에 버무리는 것을 <b>무치기</b>라고 해요. 간장과 참기름만으로도 채소 맛이 살아나요. 나물은 하나씩 따로 무쳐야 저마다의 맛이 나요.', end: '손맛이 쏙 배었어요!' },
+        { type: 'plate', base: 'bibimbap', t: '다섯 가지 색 담기', say: '하양, 노랑, 초록, 빨강, 검정! 우리 조상은 이 다섯 색을 오방색이라고 불렀어요.', tops: ['nSpinach', 'nSprout', 'nGosari', 'nDoraji', 'nBeef', 'nEgg', 'muk', 'gochujang', 'sesame', 'friedEgg'], min: 5, show: [['nSpinach', 0.64, -0.36], ['nGosari', 0.72, 0.2], ['nGosari', 0.55, 0.48], ['nSprout', -0.1, 0.72], ['nSprout', 0.2, 0.68], ['nDoraji', -0.72, 0.18], ['nDoraji', -0.52, 0.5], ['nBeef', -0.62, -0.38], ['nEgg', 0, -0.72], ['muk', -0.16, 0.12], ['muk', 0.2, -0.16, 1.2], ['gochujang', 0.06, 0.02], ['gochujang', 0.14, 0.08], ['sesame', 0, 0.1]] },
       ],
-      quiz: [{ q: '비빔밥에 다섯 가지 색을 담는 까닭은?', a: ['골고루 먹기 위해서', '색칠 공부를 하려고', '재료가 남아서'], w: '색이 다르면 들어 있는 영양도 달라요. 골고루 먹는 지혜랍니다.' }, { q: '당근의 영양을 잘 흡수하려면?', a: ['기름에 볶는다', '물에 오래 담근다', '얼린다'], w: '베타카로틴은 기름에 녹는 영양소예요.' }],
-      home: ['밥 한 공기를 큰 그릇에 담아요.', '시금치는 끓는 물에 30초 데쳐 꼭 짜고, 소금과 참기름으로 무쳐요.', '당근과 버섯은 채 썰어 기름에 볶아요.', '밥 위에 나물과 달걀 프라이를 빙 둘러 올려요.', '고추장과 참기름을 넣고 쓱쓱 비벼요.'] },
-    { id: 'gimbap', c: 'kr', n: '김밥', lv: 1, guest: 'bear', want: '소풍 가서 한입에 쏙 먹을 게 필요해요!', tech: ['pan'], gift: ['nori', 'tofu'],
+      quiz: [{ q: '비빔밥에 올리는 나물은 어떻게 만들까요?', a: ['데치거나 삶아서 무친다', '설탕물에 담근다', '기름에 튀긴다'], w: '끓는 물에 데치거나 삶은 다음 간장, 참기름, 깨소금으로 무쳐요.' }, { q: '비빔밥에 다섯 가지 색을 담으면 좋은 점은?', a: ['여러 재료를 골고루 먹는다', '색칠 공부가 된다', '밥이 차가워진다'], w: '색이 다르면 들어 있는 영양도 달라요. 골고루 먹는 지혜랍니다.' }],
+      home: ['밥을 고슬고슬하게 지어요. 전주에서는 소고기 육수로 밥을 지어 참기름에 버무려요.', '시금치는 30초 데치고, 콩나물과 고사리는 삶아요. 뜨거운 물은 어른이!', '나물마다 따로 간장, 참기름, 깨소금을 넣고 조물조물 무쳐요.', '밥 위에 나물, 소고기, 달걀지단을 빙 둘러 올려요.', '고추장과 참기름을 넣고 쓱쓱 비벼요. 콩나물국을 곁들이면 전주식!'] },
+    { id: 'gimbap', c: 'kr', n: '김밥', lv: 1, guest: 'bear', want: '소풍 가서 한입에 쏙 먹을 게 필요해요!', tech: ['pan'], cold: 1, gift: ['nori', 'tofu'],
       steps: [
         { type: 'pick', need: ['nori', 'rice', 'danmuji', 'cucumber', 'egg'], decoy: ['banana', 'garlic', 'chili'] },
         { type: 'season', t: '밥에 밑간하기', goal: { sesameoil: 1, salt: 1, sesame: 1 }, extra: ['vinegar', 'chiliflake'], rice: 1 },
@@ -149,18 +169,18 @@
       ],
       quiz: [{ q: '김은 어디에서 자랄까요?', a: ['바다', '산', '논'], w: '김은 바다에서 자라는 해조류예요. 얇게 펴서 말리면 우리가 아는 김이 돼요.' }, { q: '달걀지단은 어떤 불에서 부칠까요?', a: ['약한 불', '가장 센 불', '불 없이'], w: '달걀은 낮은 온도에서도 잘 굳어서 약한 불이 좋아요.' }],
       home: ['따뜻한 밥에 소금과 참기름을 넣어 섞어요.', '달걀을 풀어 얇게 부치고 길게 썰어요.', '김의 거친 면에 밥을 얇게 펴요. 위쪽은 조금 비워 둬요.', '속재료를 가지런히 올리고 꼭꼭 눌러 말아요.', '어른과 함께 한입 크기로 썰어요.'] },
-    { id: 'kimchi', c: 'kr', n: '배추김치', lv: 2, guest: 'tiger', want: '밥도둑이 필요해! 매콤새콤한 그것 말이야.', tech: ['brine', 'ferment'], gift: ['kimchi'],
+    { id: 'kimchi', c: 'kr', n: '배추김치', lv: 2, guest: 'tiger', want: '밥도둑이 필요해! 매콤새콤한 그것 말이야.', tech: ['brine', 'ferment'], cold: 1, gift: ['kimchi'],
       steps: [
-        { type: 'pick', need: ['napa', 'radish', 'garlic', 'chiliflake', 'fishsauce'], decoy: ['banana', 'milk', 'pasta'] },
+        { type: 'pick', need: ['napa', 'radish', 'garlic', 'ginger', 'chiliflake', 'saeujeot'], decoy: ['banana', 'milk'] },
         { type: 'sprinkle', t: '배추 절이기', item: 'napa', powder: '#ffffff', effect: 'wilt', say: '소금을 골고루 뿌려요. 배추에서 물이 나오는지 잘 보세요!', done: '소금이 배추 속 물을 끌어냈어요. 이것을 삼투압이라고 해요.', tech: 'brine' },
         { type: 'cut', items: [{ id: 'radish', style: '채', n: 7 }] },
-        { type: 'season', t: '김치 양념 만들기', goal: { chiliflake: 2, fishsauce: 1, garlic: 1, sugar: 1 }, extra: ['oliveoil', 'vinegar'] },
+        { type: 'season', t: '김치 양념 만들기', goal: { chiliflake: 2, saeujeot: 1, garlic: 1, ginger: 1 }, extra: ['oliveoil', 'vinegar'] },
         { type: 'sprinkle', t: '양념 바르기', item: 'napaS', powder: '#d6301c', effect: 'paint', say: '배춧잎 사이사이에 양념을 쓱쓱 발라요.', done: '속까지 빨갛게! 이제 발효될 준비가 끝났어요.' },
         { type: 'ferment', t: '김치 익히기', microbe: 'lacto', mn: '유산균', opts: [['시원한 김치냉장고', '4℃'], ['뜨거운 햇볕 아래', '35℃'], ['펄펄 끓는 냄비 옆', '60℃']], right: 0, unit: '일', max: 30, zone: [0.45, 0.72], early: '풋내 나는 겉절이', mid: '알맞게 익은 김치', late: '아주 신 김치', why: '차가운 곳에서는 유산균이 천천히 일해서 맛이 깊어져요. 너무 더우면 금세 시어 버려요.', out: '젖산', say: '유산균이 배추의 당을 먹고 새콤한 젖산을 만들어요!' },
         { type: 'plate', base: 'kimchi', t: '김치 담기', tops: ['kimchi', 'scallion', 'chiliRing', 'sesame'], min: 5, show: [['kimchi', 0, 0], ['kimchi', 0.45, 0.2], ['kimchi', -0.45, 0.15], ['kimchi', 0.1, -0.45], ['kimchi', -0.1, 0.5], ['scallion', 0.3, -0.2], ['sesame', 0, 0.1], ['chiliRing', -0.35, -0.3], ['chiliRing', 0.5, 0.45]] },
       ],
       quiz: [{ q: '소금에 절인 배추에서 물이 나오는 까닭은?', a: ['소금이 물을 끌어내서', '배추가 울어서', '냉장고가 녹아서'], w: '소금이 많은 쪽으로 물이 이동하는 현상, 바로 삼투압이에요.' }, { q: '김치를 새콤하게 만드는 것은?', a: ['유산균', '설탕', '고춧가루'], w: '유산균이 만드는 젖산이 새콤한 맛을 내요.' }],
-      home: ['배추를 먹기 좋게 잘라 소금에 1시간 절여요.', '물에 두 번 헹구고 물기를 빼요.', '고춧가루, 액젓, 다진 마늘, 설탕을 섞어 양념을 만들어요.', '장갑을 끼고 배추와 양념을 버무려요.', '하루는 실온에, 그다음엔 냉장고에서 익혀요. 날마다 맛을 비교해 봐요!'] },
+      home: ['배추를 잘라 소금물(물 1L에 소금 100g)에 담가요. 줄기가 휘어질 때까지 절여요.', '물에 세 번 헹구고 물기를 쏙 빼요.', '찹쌀가루로 묽은 풀을 쑤어 식혀요. 유산균의 맛있는 먹이가 돼요.', '풀에 고춧가루, 새우젓, 멸치액젓, 다진 마늘과 생강, 무채, 쪽파를 섞어요.', '장갑을 끼고 배춧잎 사이사이에 발라 냉장고에서 익혀요. 날마다 맛을 비교해 봐요!'] },
     { id: 'doenjang', c: 'kr', n: '된장찌개', lv: 2, guest: 'cat', want: '보글보글 구수한 냄새가 나는 찌개가 좋아요.', tech: ['ferment', 'boil'], gift: ['doenjang', 'mushroom'],
       steps: [
         { type: 'pick', need: ['soybean', 'potato', 'zucchini', 'tofu', 'scallion'], decoy: ['strawberry', 'milk', 'lemon'] },
@@ -170,23 +190,23 @@
         { type: 'heat', t: '보글보글 끓이기', method: 'boil', name: '끓이기', food: 'stew', skim: 2, phases: [{ zone: [0.6, 0.85], t: 5, say: '먼저 센 불로 팔팔!' }, { zone: [0.32, 0.56], t: 6, say: '이제 중불로 보글보글. 맛이 국물에 우러나요.' }], why: '끓는 물이 빙글빙글 도는 것을 대류라고 해요. 덕분에 냄비 속이 골고루 뜨거워져요.' },
         { type: 'plate', base: 'ttukbaegi', t: '뚝배기에 담기', say: '뚝배기는 흙으로 구운 그릇이라 천천히 식어요.', tops: ['tofu', 'zucchini', 'scallion', 'chiliRing', 'mushroomS'], min: 5, show: [['tofu', -0.4, -0.2], ['tofu', 0.1, 0.35], ['tofu', 0.5, -0.1], ['tofu', -0.2, 0.6], ['zucchini', 0.15, -0.35], ['zucchini', -0.55, 0.3], ['zucchini', 0.6, 0.45], ['scallion', 0, 0], ['chiliRing', 0.35, 0.15], ['chiliRing', -0.15, -0.6], ['mushroomS', -0.7, -0.1], ['mushroomS', 0.45, -0.55]] },
       ],
-      quiz: [{ q: '된장의 원래 재료는?', a: ['콩', '쌀', '밤'], w: '삶은 콩으로 메주를 만들고, 메주가 발효되면 된장이 돼요.' }, { q: '찌개에 감자를 먼저 넣는 까닭은?', a: ['단단해서 늦게 익으니까', '제일 예뻐서', '물에 뜨니까'], w: '단단하고 큰 재료일수록 속까지 익는 데 오래 걸려요.' }],
+      quiz: [{ q: '된장의 원래 재료는?', a: ['콩', '쌀', '감자'], w: '삶은 콩으로 메주를 만들고, 메주가 발효되면 된장이 돼요.' }, { q: '찌개에 감자를 먼저 넣는 까닭은?', a: ['단단해서 늦게 익으니까', '제일 예뻐서', '물에 뜨니까'], w: '단단하고 큰 재료일수록 속까지 익는 데 오래 걸려요.' }],
       home: ['물 2컵에 멸치와 다시마를 넣고 10분 끓여 건져요.', '된장 한 큰술을 풀어요.', '감자, 양파, 애호박, 두부 순서로 넣어요.', '중불에서 10분 보글보글 끓여요. 불은 꼭 어른과 함께!', '파를 넣고 1분 뒤 불을 꺼요.'] },
     // ===== 중식 =====
-    { id: 'friedrice', c: 'cn', n: '달걀볶음밥', lv: 1, guest: 'panda', want: '밥알이 톡톡 살아 있는 볶음밥을 주세요!', tech: ['stirfry'], gift: ['soy', 'shrimp'],
+    { id: 'friedrice', c: 'cn', n: '양저우 볶음밥', lv: 1, guest: 'panda', want: '밥알이 톡톡 살아 있는 볶음밥을 주세요!', tech: ['stirfry'], gift: ['soy', 'shrimp'],
       steps: [
-        { type: 'pick', need: ['egg', 'rice', 'scallion', 'peas'], decoy: ['lemon', 'kelp', 'banana', 'mozzarella'] },
+        { type: 'pick', need: ['rice', 'egg', 'shrimp', 'peas', 'scallion'], decoy: ['lemon', 'kelp', 'mozzarella'] },
         { type: 'cut', items: [{ id: 'scallion', style: '송송', n: 9 }] },
         { type: 'mix', mode: 'stir', t: '달걀 풀기', a: '#ffb01c', b: '#ffd95e', bits: '#fff7d8', say: '숟가락을 빙글빙글! 흰자와 노른자를 하나로.', done: '잘 섞으면 밥알마다 달걀옷을 입힐 수 있어요.' },
         { type: 'heat', t: '센 불에 볶기', method: 'stirfry', q: '밥알이 고슬고슬하려면?', opts: ['stirfry', 'boil', 'steam'], food: 'friedrice', toss: 6, phases: [{ zone: [0.66, 0.92], t: 10, say: '중식은 불이 생명! 센 불에서 웍을 흔들어요.' }], why: '센 불에서 빠르게 볶으면 물기가 확 날아가 고슬고슬해져요. 웍에서 나는 이 불 향을 중국에서는 "웍헤이"라고 불러요.', wrong: { boil: '물을 넣으면 죽이 돼요!', steam: '찌면 촉촉해져서 고슬고슬하지 않아요!' } },
-        { type: 'season', t: '간 맞추기', goal: { soy: 1, salt: 1, pepper: 1, sesameoil: 1 }, extra: ['sugar', 'vinegar'], rice: 1 },
+        { type: 'season', t: '간 맞추기', goal: { salt: 2, pepper: 1 }, extra: ['sugar', 'vinegar', 'gochujang'], rice: 1 },
         { type: 'plate', base: 'friedrice', t: '봉긋하게 담기', tops: ['peas', 'carrotDice', 'scallion', 'shrimpT', 'friedEgg'], min: 5, show: [['peas', 0.4, 0.3], ['peas', -0.45, 0.2], ['peas', 0.1, -0.5], ['peas', -0.2, 0.62], ['carrotDice', 0.5, -0.2], ['carrotDice', -0.3, -0.35], ['carrotDice', 0.05, 0.4], ['carrotDice', 0.65, 0.35], ['scallion', 0, 0], ['scallion', -0.55, -0.15], ['shrimpT', 0.25, -0.1, 0.4], ['shrimpT', -0.2, 0.15, 2.4]] },
       ],
       quiz: [{ q: '볶음밥을 센 불에 볶는 까닭은?', a: ['물기를 빨리 날리려고', '빨리 태우려고', '색을 검게 하려고'], w: '물기가 날아가야 밥알이 서로 달라붙지 않아요.' }, { q: '볶음밥에는 어떤 밥이 더 좋을까요?', a: ['식은 밥', '질척한 죽', '생쌀'], w: '식은 밥은 겉이 말라서 고슬고슬하게 잘 볶아져요.' }],
-      home: ['식은 밥 한 공기와 달걀 2개, 대파를 준비해요.', '달걀을 풀어 두고 대파는 송송 썰어요.', '어른과 함께 센 불에 기름을 두르고 대파를 볶아 향을 내요.', '달걀을 넣고 반쯤 익으면 밥을 넣어 빠르게 볶아요.', '간장을 팬 가장자리에 둘러 향을 내고 소금으로 간해요.'] },
+      home: ['전날 지어 식힌 밥 한 공기를 손으로 살살 풀어요.', '달걀을 풀고 새우, 햄, 완두콩, 파를 준비해요.', '어른과 함께 센 불에 달걀을 먼저 볶아 잘게 부숴요.', '새우, 햄, 완두콩을 볶다가 밥을 넣고 빠르게 볶아요.', '간은 소금과 흰 후추로만! 마지막에 파를 뿌려요. 간장을 안 넣어서 색이 맑아요.'] },
     { id: 'mandu', c: 'cn', n: '찐만두', lv: 2, guest: 'pig', want: '속이 꽉 찬 복주머니 같은 음식이 먹고 싶어요!', tech: ['steam'], gift: ['dumpling'],
       steps: [
-        { type: 'pick', need: ['pork', 'chives', 'cabbage', 'wrapper'], decoy: ['strawberry', 'pasta', 'lime', 'nori'] },
+        { type: 'pick', need: ['pork', 'chives', 'napa', 'wrapper'], decoy: ['strawberry', 'pasta', 'lime', 'nori'] },
         { type: 'cut', items: [{ id: 'chives', style: '다지기', n: 7 }] },
         { type: 'season', t: '만두소 양념', goal: { soy: 2, sesameoil: 1, ginger: 1 }, extra: ['vinegar', 'sugar'] },
         { type: 'mix', mode: 'stir', t: '만두소 섞기', a: '#f0a09a', b: '#d9a184', bits: '#3f9640', say: '한 방향으로 빙글빙글! 고기가 끈끈해질 때까지.', done: '한 방향으로 저으면 고기 단백질이 서로 엉겨 육즙을 붙잡아요.' },
@@ -195,8 +215,8 @@
         { type: 'plate', base: 'steamer', t: '찜기째 담기', tops: ['dumpling', 'soyDish', 'scallion', 'chiliRing'], min: 5, show: [['dumpling', 0.75, 0, 1.57], ['dumpling', 0.37, 0.65, 0.5], ['dumpling', -0.37, 0.65, -0.5], ['dumpling', -0.75, 0, 1.57], ['dumpling', -0.37, -0.65, 0.5], ['dumpling', 0.37, -0.65, -0.5], ['soyDish', 0, 0]] },
       ],
       quiz: [{ q: '찌기의 좋은 점은?', a: ['맛과 영양이 덜 빠져나간다', '겉이 까맣게 된다', '불이 필요 없다'], w: '물에 직접 담그지 않아서 맛과 영양이 물에 녹아 나가지 않아요.' }, { q: '만두 속 돼지고기는?', a: ['속까지 완전히 익혀야 한다', '덜 익어도 된다', '생으로 먹는다'], w: '돼지고기는 속까지 익혀야 안전해요.' }],
-      home: ['두부, 다진 돼지고기, 부추를 준비해요.', '간장, 참기름, 생강을 넣고 한 방향으로 섞어요.', '만두피 가장자리에 물을 바르고 속을 한 숟가락 올려요.', '반으로 접어 꼭꼭 눌러요. 주름을 잡으면 더 멋져요.', '김이 오른 찜기에 어른과 함께 10분 쪄요.'] },
-    { id: 'tangsuyuk', c: 'cn', n: '탕수육', lv: 3, guest: 'fox', want: '바삭! 소리가 나는 고기튀김을 부탁해요.', tech: ['fry'], gift: ['chicken', 'sweetsour'],
+      home: ['다진 돼지고기와 배추, 부추를 준비해요. 배추는 소금에 절여 꼭 짜요.', '간장, 참기름, 생강을 넣고 한 방향으로 섞어요. 물을 조금씩 넣으면 육즙이 생겨요.', '만두피 가장자리에 물을 바르고 속을 한 숟가락 올려요.', '반으로 접어 꼭꼭 눌러요. 주름을 잡으면 더 멋져요.', '김이 오른 찜기에 어른과 함께 10분 쪄요.'] },
+    { id: 'tangsuyuk', c: 'cn', n: '탕수육', land: '한국식 중화', lv: 3, guest: 'fox', want: '바삭! 소리가 나는 고기튀김을 부탁해요.', tech: ['fry'], gift: ['chicken', 'sweetsour'],
       steps: [
         { type: 'pick', need: ['pork', 'starch', 'cucumber', 'vinegar'], decoy: ['salmon', 'yogurt', 'corn', 'basil'] },
         { type: 'cut', items: [{ id: 'pork', style: '막대', n: 7 }] },
@@ -206,10 +226,10 @@
         { type: 'choice', t: '세기의 선택', q: '탕수육 소스, 어떻게 먹을까?', opts: [{ t: '부어 먹기', say: '부먹! 소스가 골고루 스며들어 부드러워요.' }, { t: '찍어 먹기', say: '찍먹! 튀김옷이 끝까지 바삭해요.' }], end: '둘 다 정답이에요. 튀김옷이 물을 만나면 부드러워지고, 안 만나면 바삭함이 남아요.' },
         { type: 'plate', base: 'tangsuyuk', t: '접시에 담기', tops: ['pork', 'sauceSweet', 'cucumber', 'pineapple', 'paprika'], min: 5, show: [['pork', 0, 0], ['pork', 0.5, 0.2], ['pork', -0.5, 0.15], ['pork', 0.15, -0.5], ['pork', -0.3, -0.45], ['pork', 0.1, 0.55], ['sauceSweet'], ['cucumber', 0.7, -0.3], ['cucumber', -0.75, -0.15], ['pineapple', 0.4, 0.65], ['pineapple', -0.45, 0.6], ['paprika', 0.75, 0.3], ['paprika', -0.1, 0.8]] },
       ],
-      quiz: [{ q: '튀김이 바삭한 까닭은?', a: ['겉의 물기가 날아가서', '기름이 차가워서', '소금을 뿌려서'], w: '뜨거운 기름이 겉의 물을 순식간에 수증기로 바꿔 날려 보내요.' }, { q: '기름은 물보다 얼마나 뜨거워질까요?', a: ['100℃보다 훨씬 더', '딱 100℃까지만', '50℃까지만'], w: '물은 100℃에서 수증기가 되지만 기름은 180℃도 넘길 수 있어요. 그래서 튀김은 꼭 어른이 해요!' }],
+      quiz: [{ q: '탕수육은 어떤 요리일까요?', a: ['중국 요리가 한국에서 바뀐 것', '프랑스 궁중 요리', '인도 카레의 한 종류'], w: '중국의 새콤달콤한 고기 요리가 한국에 와서 우리 입맛에 맞게 바뀌었어요. 짜장면과 같은 한국식 중화요리예요.' }, { q: '기름은 물보다 얼마나 뜨거워질까요?', a: ['100℃보다 훨씬 더', '딱 100℃까지만', '50℃까지만'], w: '물은 100℃에서 수증기가 되지만 기름은 180℃도 넘길 수 있어요. 그래서 튀김은 꼭 어른이 해요!' }],
       home: ['튀김은 기름이 튀어 위험하니 어른이 해 주세요. 어린이는 재료 준비!', '돼지고기를 막대 모양으로 썰어 소금, 후추로 밑간해요.', '전분에 물을 섞어 튀김옷을 만들고 고기를 버무려요.', '어른이 170℃에서 한 번, 190℃에서 한 번 더 튀겨요.', '설탕, 식초, 간장, 물을 끓이다 전분물로 걸쭉하게 해요.'] },
     // ===== 일식 =====
-    { id: 'sushi', c: 'jp', n: '연어초밥', lv: 1, guest: 'penguin', want: '차갑고 신선한 바다의 맛을 원해요!', tech: ['raw'], gift: ['salmon', 'wasabi'],
+    { id: 'sushi', c: 'jp', n: '연어초밥', lv: 1, guest: 'penguin', want: '차갑고 신선한 바다의 맛을 원해요!', tech: ['raw'], cold: 1, gift: ['salmon', 'wasabi'],
       steps: [
         { type: 'choice', t: '생선 지키기', q: '생연어는 어디에 두어야 할까?', opts: [{ t: '차가운 냉장고', ok: 1, say: '정답! 차가우면 세균이 잘 자라지 못해요.' }, { t: '따뜻한 식탁 위', say: '따뜻하면 세균이 쑥쑥 자라 배탈이 나요!' }, { t: '햇볕 드는 창가', say: '앗, 금방 상해 버려요!' }], end: '생으로 먹는 생선은 5℃ 아래로 차갑게! 횟감으로 손질된 것만 먹어요.' },
         { type: 'wash', items: ['hands'], say: '생으로 먹는 음식은 손 씻기가 제일 중요해요!' },
@@ -220,107 +240,108 @@
         { type: 'plate', base: 'sushi', t: '나무 게타에 담기', tops: ['nigiri', 'wasabi', 'gari', 'aonori'], min: 4, show: [['nigiri', -0.95, -0.12, 0.35], ['nigiri', -0.32, -0.12, 0.35], ['nigiri', 0.31, -0.12, 0.35], ['nigiri', 0.94, -0.12, 0.35], ['wasabi', 1.2, 0.5], ['gari', 0.75, 0.52]] },
       ],
       quiz: [{ q: '초밥 밥에 식초를 넣는 까닭은?', a: ['맛있고 세균도 막아 줘서', '밥을 까맣게 하려고', '밥을 얼리려고'], w: '옛날 냉장고가 없던 시절, 식초의 신맛이 음식을 지켜 주었어요.' }, { q: '생선을 생으로 먹을 때 꼭 지킬 것은?', a: ['차갑고 신선하게', '햇볕에 두기', '오래 두고 먹기'], w: '생요리는 신선함과 차가움, 깨끗함이 생명이에요.' }],
-      home: ['따뜻한 밥에 식초, 설탕, 소금 섞은 물을 뿌려 섞어요.', '손에 물을 묻히고 밥을 엄지손가락 크기로 쥐어요.', '횟감 연어나 익힌 새우, 달걀말이를 올려요.', '살살 눌러 모양을 잡아요.', '만들자마자 바로 먹어요. 남기지 않기!'] },
+      home: ['쌀 1홉(150g)으로 밥을 조금 되게 지어요.', '식초 1과 1/2큰술, 설탕 10g, 소금 3g을 섞어 뜨거운 밥에 뿌려요.', '주걱으로 자르듯 섞으며 부채로 식혀요. 밥알에 윤기가 나요!', '손에 물을 묻히고 밥을 엄지손가락 크기로 쥐어 횟감 연어를 올려요.', '만들자마자 바로 먹어요. 남기지 않기!'] },
     { id: 'okonomiyaki', c: 'jp', n: '오코노미야키', lv: 2, guest: 'fox', want: '철판에서 지글지글! 가쓰오부시가 춤추는 거요!', tech: ['pan'], gift: ['mayo', 'bonito'],
       steps: [
-        { type: 'pick', need: ['cabbage', 'flour', 'egg', 'shrimp', 'bonito'], decoy: ['banana', 'kimchi', 'lime'] },
-        { type: 'cut', items: [{ id: 'cabbage', style: '채', n: 8 }] },
-        { type: 'mix', mode: 'stir', t: '반죽 섞기', a: '#fff6dd', b: '#f3ecc4', bits: '#a9d36c', say: '양배추와 반죽을 가볍게 섞어요.', done: '너무 오래 저으면 질겨져요. 공기를 품게 살살!' },
-        { type: 'heat', t: '철판에 부치기', method: 'pan', q: '겉은 바삭, 속은 폭신하게!', opts: ['pan', 'boil', 'oven'], food: 'okonomiyaki', flips: 2, phases: [{ zone: [0.42, 0.68], t: 11, say: '중간 불에서 천천히. 신호가 오면 휙 뒤집어요!' }], why: '팬에서는 닿은 면만 뜨거워져요. 이렇게 맞닿아 전해지는 열을 전도라고 해요. 그래서 뒤집어야 양쪽이 익어요.', wrong: { boil: '물에 넣으면 반죽이 흩어져요!', oven: '오븐도 되지만, 철판의 지글지글 맛이 안 나요!' } },
-        { type: 'plate', base: 'okonomiyaki', t: '소스로 그림 그리기', say: '소스를 고르고 문질러서 그림을 그려 봐요!', tops: ['sauceBrown', 'mayo', 'bonito', 'aonori', 'shrimpT'], min: 5, show: [['sauceBrown'], ['mayo'], ['bonito', 0, 0], ['bonito', 0.4, 0.25], ['bonito', -0.4, 0.2], ['bonito', 0.1, -0.45], ['aonori', -0.3, -0.3], ['aonori', 0.4, -0.2], ['shrimpT', 0.55, -0.15, 1], ['shrimpT', -0.55, 0.1, 3]] },
+        { type: 'pick', need: ['cabbage', 'flour', 'egg', 'pork', 'bonito'], decoy: ['banana', 'kimchi', 'lime'] },
+        { type: 'cut', items: [{ id: 'cabbage', style: '다지기', n: 7 }] },
+        { type: 'mix', mode: 'stir', t: '반죽 섞기', a: '#fff6dd', b: '#f3ecc4', bits: '#a9d36c', say: '양배추, 반죽, 달걀을 아래에서 위로 가볍게!', done: '대여섯 번만 가볍게 뒤집어 섞어요. 공기를 품어야 폭신해요.' },
+        { type: 'heat', t: '철판에 부치기', method: 'pan', q: '겉은 바삭, 속은 폭신하게!', opts: ['pan', 'boil', 'oven'], food: 'okonomiyaki', flips: 2, phases: [{ zone: [0.42, 0.68], t: 11, say: '돼지고기를 올리고 천천히. 신호가 오면 휙 뒤집어요!' }], why: '오사카에서는 부치면서 꾹꾹 누르지 않아요. 팬에서는 닿은 면만 뜨거워져요. 이렇게 맞닿아 전해지는 열을 전도라고 해요. 그래서 뒤집어야 양쪽이 익어요.', wrong: { boil: '물에 넣으면 반죽이 흩어져요!', oven: '오븐도 되지만, 철판의 지글지글 맛이 안 나요!' } },
+        { type: 'plate', base: 'okonomiyaki', t: '소스로 그림 그리기', say: '소스를 고르고 문질러서 그림을 그려 봐요!', tops: ['sauceBrown', 'mayo', 'bonito', 'aonori', 'porkSl'], min: 5, show: [['sauceBrown'], ['mayo'], ['bonito', 0, 0], ['bonito', 0.4, 0.25], ['bonito', -0.4, 0.2], ['bonito', 0.1, -0.45], ['aonori', -0.3, -0.3], ['aonori', 0.4, -0.2], ['porkSl', 0.55, -0.15, 1], ['porkSl', -0.55, 0.1, 3]] },
       ],
       quiz: [{ q: '오코노미야키 위의 가쓰오부시가 춤추는 까닭은?', a: ['뜨거운 김 때문에', '살아 있어서', '바람을 넣어서'], w: '종이처럼 얇아서 뜨거운 김이 올라오면 하늘하늘 움직여요.' }, { q: '팬에 닿은 면이 먼저 익는 열 전달은?', a: ['전도', '발효', '냉동'], w: '맞닿은 물체끼리 열이 전해지는 것을 전도라고 해요.' }],
-      home: ['양배추를 가늘게 채 썰어요.', '부침가루, 물, 달걀을 섞고 양배추를 넣어요.', '어른과 함께 중불 팬에 둥글게 펴요.', '바닥이 노릇하면 뒤집어 5분 더 익혀요.', '소스와 마요네즈로 그림을 그리고 가쓰오부시를 뿌려요.'] },
-    { id: 'ramen', c: 'jp', n: '미소라멘', lv: 3, guest: 'bear', want: '추운 날엔 뜨끈한 국물이 최고예요!', tech: ['ferment', 'boil'], gift: ['noodle', 'miso'],
+      home: ['양배추를 굵게 다져요. 물기를 빼는 게 비법!', '밀가루와 가쓰오 국물을 거품기로 섞어 반죽을 만들어요.', '양배추, 반죽, 달걀, 튀김 부스러기를 대여섯 번만 가볍게 섞어요.', '어른과 함께 지름 15cm로 펴서 3분 굽고, 돼지고기를 얹어 뒤집어 뚜껑 덮고 4분, 다시 뒤집어 1분!', '소스를 바르고 파래 가루와 가쓰오부시를 뿌려요.'] },
+    { id: 'ramen', c: 'jp', n: '삿포로 미소라멘', lv: 3, guest: 'bear', want: '눈 오는 날엔 뜨끈한 국물이 최고예요!', tech: ['ferment', 'boil', 'stirfry'], gift: ['noodle', 'miso'],
       steps: [
-        { type: 'pick', need: ['kelp', 'bonito', 'ramen', 'scallion', 'egg'], decoy: ['tortilla', 'strawberry', 'peas'] },
+        { type: 'pick', need: ['miso', 'ramen', 'mung', 'corn', 'butter'], decoy: ['tortilla', 'strawberry', 'lime'] },
         { type: 'ferment', t: '미소 익히기', microbe: 'koji', mn: '누룩곰팡이', opts: [['서늘하고 어두운 창고', '20℃'], ['뜨거운 오븐', '200℃'], ['꽁꽁 언 냉동실', '-18℃']], right: 0, unit: '개월', max: 12, zone: [0.48, 0.8], early: '심심한 콩 반죽', mid: '향긋한 미소', late: '아주 진한 미소', why: '누룩곰팡이는 착한 곰팡이예요! 서늘하고 어두운 곳에서 천천히 콩과 쌀을 달콤하고 구수하게 바꿔요.', out: '단맛과 감칠맛', say: '착한 곰팡이가 쌀의 전분을 단맛으로 바꿔요!' },
-        { type: 'heat', t: '다시 국물 우리기', method: 'boil', name: '우리기', food: 'dashi', phases: [{ zone: [0.22, 0.46], t: 9, say: '팔팔 끓이지 말고 약한 불로 은은하게!' }], why: '다시마를 팔팔 끓이면 쓴맛과 끈적임이 나와요. 약한 불에서 감칠맛만 쏙 뽑아내요.' },
+        { type: 'heat', t: '뼈 육수 우리기', method: 'boil', name: '우리기', food: 'bone', skim: 3, phases: [{ zone: [0.28, 0.52], t: 10, say: '돼지뼈와 닭뼈를 오래오래! 떠오르는 거품은 걷어요.' }], why: '뼈를 오래 끓이면 젤라틴과 감칠맛이 녹아 나와 국물이 진해져요.' },
         { type: 'cut', items: [{ id: 'chashu', style: '편', n: 6 }, { id: 'scallion', style: '송송', n: 8 }] },
-        { type: 'heat', t: '면 삶기', method: 'boil', q: '꼬들꼬들한 면을 만들려면?', opts: ['boil', 'steam', 'grill'], food: 'noodles', phases: [{ zone: [0.6, 0.88], t: 6, say: '센 불에 짧게! 면이 춤을 춰야 서로 안 붙어요.' }], why: '물이 세게 끓으면 면이 계속 움직여 서로 달라붙지 않아요.', wrong: { steam: '찌면 면이 뭉쳐 버려요!', grill: '구우면 과자처럼 부서져요!' } },
-        { type: 'plate', base: 'ramen', t: '고명 올리기', tops: ['chashu', 'halfEgg', 'noriSheet', 'corn', 'scallion', 'nSprout2'], min: 5, show: [['chashu', -0.45, -0.15, 0], ['chashu', -0.15, -0.45, 0.4], ['halfEgg', 0.45, 0.3, 0.6], ['noriSheet', 0.45, -0.72, 0], ['corn', -0.35, 0.45], ['corn', -0.6, 0.3], ['corn', -0.15, 0.62], ['scallion', 0.1, 0.1], ['scallion', 0.2, -0.1], ['nSprout2', 0.68, -0.15]] },
+        { type: 'heat', t: '숙주와 고기 볶기', method: 'stirfry', q: '삿포로식 비법! 숙주와 다진 고기는?', opts: ['stirfry', 'steam', 'oven'], food: 'mungStir', toss: 4, phases: [{ zone: [0.62, 0.88], t: 7, say: '뜨거운 웍에 달달! 여기에 미소와 육수를 부어요.' }], why: '웍에서 채소와 미소를 볶다가 육수를 부으면 불 향이 국물에 배어요. 추운 삿포로에서 시작된 방법이에요.', wrong: { steam: '찌면 불 향이 없어요!', oven: '오븐에서는 숙주가 말라요!' } },
+        { type: 'heat', t: '꼬불면 삶기', method: 'boil', food: 'noodles', phases: [{ zone: [0.6, 0.88], t: 6, say: '센 불에 짧게! 면이 춤을 춰야 서로 안 붙어요.' }], why: '물이 세게 끓으면 면이 계속 움직여 서로 달라붙지 않아요.' },
+        { type: 'plate', base: 'sapporo', t: '고명 올리기', say: '옥수수와 버터! 홋카이도의 자랑이에요.', tops: ['mungT', 'chashu', 'corn', 'butterT', 'scallion', 'halfEgg', 'noriSheet'], min: 5, show: [['mungT', 0.3, -0.35], ['mungT', 0.05, -0.1], ['mungT', 0.5, 0], ['chashu', -0.5, -0.1, 0], ['chashu', -0.25, -0.45, 0.4], ['corn', -0.35, 0.45], ['corn', -0.6, 0.3], ['corn', -0.12, 0.62], ['butterT', 0.1, 0.25, 0.4], ['halfEgg', 0.55, 0.45, 0.6], ['scallion', -0.1, 0.15], ['scallion', 0.25, 0.55], ['noriSheet', 0.6, -0.72, 0]] },
       ],
-      quiz: [{ q: '다시마에서 나오는 다섯 번째 맛은?', a: ['감칠맛', '매운맛', '떫은맛'], w: '단맛, 짠맛, 신맛, 쓴맛, 그리고 감칠맛! 매운 건 맛이 아니라 아픔이에요.' }, { q: '미소를 만드는 착한 곰팡이는?', a: ['누룩곰팡이', '빵에 핀 푸른 곰팡이', '벽지 곰팡이'], w: '음식을 맛있게 하는 곰팡이는 따로 있어요. 음식에 저절로 핀 곰팡이는 먹으면 안 돼요!' }],
-      home: ['다시마를 찬물에 30분 담갔다가 약불로 데워요.', '끓기 직전에 다시마를 건지고 가쓰오부시를 넣었다 걸러요.', '국물에 미소 한 큰술을 풀어요.', '면은 따로 삶아 물기를 빼요. 뜨거운 물은 어른이!', '삶은 달걀, 옥수수, 김을 올려요.'] },
+      quiz: [{ q: '미소라멘으로 유명한 일본의 추운 도시는?', a: ['삿포로', '파리', '하노이'], w: '눈이 많이 오는 홋카이도 삿포로에서 태어난 라멘이에요.' }, { q: '미소를 만드는 착한 곰팡이는?', a: ['누룩곰팡이', '빵에 핀 푸른 곰팡이', '벽지 곰팡이'], w: '음식을 맛있게 하는 곰팡이는 따로 있어요. 음식에 저절로 핀 곰팡이는 먹으면 안 돼요!' }],
+      home: ['돼지뼈나 닭뼈 육수를 준비해요. 시판 육수도 좋아요.', '어른과 함께 센 불에 다진 고기와 숙주를 볶아요.', '미소와 다진 마늘을 넣어 볶다가 육수를 부어요.', '꼬불꼬불한 면은 따로 삶아 물기를 빼요. 뜨거운 물은 어른이!', '차슈, 옥수수, 버터 한 조각을 올려요.'] },
     // ===== 양식 =====
-    { id: 'salad', c: 'eu', n: '무지개 샐러드', lv: 1, guest: 'rabbit', want: '아삭아삭! 불 없이 만드는 요리도 있나요?', tech: ['raw'], gift: ['salad', 'oliveoil'],
+    { id: 'salad', c: 'eu', n: '무지개 샐러드', lv: 1, guest: 'rabbit', want: '아삭아삭! 불 없이 만드는 요리도 있나요?', tech: ['raw'], cold: 1, gift: ['salad', 'oliveoil'],
       steps: [
         { type: 'pick', need: ['lettuce', 'tomato', 'paprika', 'cucumber', 'lemon'], decoy: ['pork', 'ramen', 'doenjang'] },
         { type: 'wash', items: ['lettuce', 'tomato', 'paprika'], say: '생으로 먹을 채소는 흐르는 물에 꼼꼼히!' },
         { type: 'cut', items: [{ id: 'paprika', style: '채', n: 6 }, { id: 'tomato', style: '깍둑', n: 5 }] },
-        { type: 'season', t: '드레싱 재료 넣기', goal: { oliveoil: 2, lemon: 1, salt: 1, sugar: 1 }, extra: ['soy', 'chiliflake'] },
+        { type: 'season', t: '드레싱 재료 넣기', goal: { oliveoil: 3, lemon: 1, salt: 1 }, extra: ['soy', 'sugar'] },
         { type: 'mix', mode: 'whisk', t: '기름과 물 섞기', a: '#e9d25a', b: '#f7eec0', bits: '#c9b437', say: '기름과 레몬즙은 사이가 나빠요. 아주 빠르게 저어 섞어요!', done: '기름이 아주 작은 방울로 쪼개져 뽀얗게 섞였어요. 이것을 유화라고 해요.' },
         { type: 'plate', base: 'salad', t: '무지개 담기', tops: ['tomatoW', 'cucumber', 'paprika', 'corn', 'olive', 'radishS', 'dressing', 'flower'], min: 6, show: [['tomatoW', 0.6, 0.3], ['tomatoW', -0.6, 0.25], ['tomatoW', 0.05, -0.65], ['cucumber', 0.2, 0.4], ['cucumber', -0.35, -0.3], ['cucumber', 0.6, -0.25], ['paprika', -0.15, 0.1], ['paprika', 0.3, 0], ['paprika', -0.6, -0.1], ['corn', 0.05, 0.75], ['corn', -0.3, 0.5], ['olive', 0.4, -0.5], ['olive', -0.7, -0.45], ['radishS', 0.85, 0], ['radishS', -0.1, -0.2], ['radishS', -0.45, 0.7], ['dressing']] },
       ],
       quiz: [{ q: '생채소를 먹기 전에 꼭 할 일은?', a: ['흐르는 물에 씻기', '햇볕에 말리기', '그냥 먹기'], w: '흙과 세균을 씻어 내야 안심하고 먹을 수 있어요.' }, { q: '기름과 식초를 빠르게 저으면?', a: ['잠시 섞여 뽀얘진다', '불이 난다', '얼음이 된다'], w: '기름이 작은 방울로 나뉘어 섞이는 것을 유화라고 해요. 마요네즈도 그렇게 만들어요.' }],
-      home: ['채소를 흐르는 물에 깨끗이 씻고 물기를 털어요.', '상추는 손으로 뜯어요. 칼이 없어도 돼요!', '올리브유 3숟가락, 레몬즙 1숟가락, 소금과 꿀을 조금 병에 넣어요.', '뚜껑을 닫고 신나게 흔들면 드레싱 완성!', '먹기 직전에 뿌려야 아삭해요.'] },
+      home: ['채소를 흐르는 물에 깨끗이 씻고 물기를 털어요.', '상추는 손으로 뜯어요. 칼이 없어도 돼요!', '올리브유 3숟가락, 레몬즙 1숟가락, 소금을 조금 병에 넣어요.', '뚜껑을 닫고 신나게 흔들면 드레싱 완성!', '먹기 직전에 뿌려야 아삭해요.'] },
     { id: 'pizza', c: 'eu', n: '마르게리타 피자', lv: 2, guest: 'pig', want: '치즈가 쭈우욱 늘어나는 빵이요!', tech: ['ferment', 'oven'], gift: ['pizza', 'tomato', 'cheese'],
       steps: [
         { type: 'pick', need: ['flour', 'yeast', 'tomato', 'mozzarella', 'basil'], decoy: ['ricenoodle', 'soy', 'cabbage'] },
         { type: 'mix', mode: 'knead', t: '반죽 치대기', say: '원이 딱 맞을 때 눌러요! 꾹, 꾹, 꾹!', done: '밀가루 단백질이 그물처럼 이어졌어요. 쫄깃함의 비밀, 글루텐이에요.' },
-        { type: 'ferment', t: '반죽 부풀리기', microbe: 'yeast', mn: '효모', opts: [['꽁꽁 언 냉동실', '-18℃'], ['따뜻한 부엌', '28℃'], ['뜨거운 물 속', '80℃']], right: 1, unit: '분', max: 120, zone: [0.42, 0.7], early: '납작한 반죽', mid: '두 배로 부푼 반죽', late: '시큼하고 꺼진 반죽', why: '효모는 따뜻한 곳을 좋아해요. 추우면 잠들고, 60℃가 넘으면 죽어요.', out: '이산화탄소', say: '효모가 당을 먹고 이산화탄소를 뿡뿡! 반죽이 부풀어요.', dough: 1 },
+        { type: 'ferment', t: '반죽 부풀리기', microbe: 'yeast', mn: '효모', opts: [['꽁꽁 언 냉동실', '-18℃'], ['서늘한 부엌', '20℃'], ['뜨거운 물 속', '80℃']], right: 1, unit: '시간', max: 30, zone: [0.42, 0.78], early: '납작한 반죽', mid: '두 배로 부푼 반죽', late: '시큼하고 꺼진 반죽', why: '나폴리 피자 장인은 18~23℃에서 12~24시간 천천히 부풀려요. 추우면 효모가 잠들고, 60℃가 넘으면 죽어요.', out: '이산화탄소', say: '효모가 당을 먹고 이산화탄소를 뿡뿡! 반죽이 부풀어요.', dough: 1 },
         { type: 'spread' },
-        { type: 'plate', pre: 1, base: 'pizzaRaw', t: '토핑 올리기', say: '소스를 문질러 바르고 치즈와 바질을 올려요.', tops: ['tomatoSauce', 'mozz', 'basil', 'olive', 'mushroomS'], min: 5 },
-        { type: 'heat', t: '화덕에 굽기', method: 'oven', q: '피자는 어디에서 익힐까?', opts: ['oven', 'boil', 'steam'], food: 'pizza', usePre: 1, phases: [{ zone: [0.68, 0.93], t: 9, say: '화덕은 400℃가 넘어요! 1~2분이면 완성이에요.' }], why: '화덕에서는 불꽃과 벽돌에서 열이 빛처럼 날아와요. 이것을 복사라고 해요. 위아래가 한꺼번에 구워져요.', wrong: { boil: '피자를 삶으면... 피자죽?!', steam: '찌면 찐빵처럼 하얘져요!' } },
-        { type: 'plate', base: 'pizza', t: '마무리 장식', tops: ['basil', 'olive', 'parmesan', 'tomatoSauce', 'mozz'], min: 1, keepPre: 1, show: [['tomatoSauce'], ['mozz', 0, 0], ['mozz', 0.65, 0.2], ['mozz', -0.6, 0.3], ['mozz', 0.2, -0.7], ['mozz', -0.45, -0.5], ['mozz', 0.15, 0.8], ['basil', 0.3, 0.3, 0.5], ['basil', -0.25, -0.1, 2], ['basil', 0.5, -0.4, 4], ['basil', -0.75, -0.1, 1], ['olive', -0.2, 0.55], ['olive', 0.8, -0.15]] },
+        { type: 'plate', pre: 1, base: 'pizzaRaw', t: '토핑 올리기', say: '소스를 문질러 바르고 치즈와 바질을 올려요.', tops: ['tomatoSauce', 'mozz', 'basil', 'parmesan', 'oliveO'], min: 5 },
+        { type: 'heat', t: '화덕에 굽기', method: 'oven', q: '피자는 어디에서 익힐까?', opts: ['oven', 'boil', 'steam'], food: 'pizza', usePre: 1, phases: [{ zone: [0.68, 0.93], t: 9, say: '나무를 태운 화덕은 430℃가 넘어요! 60~90초면 완성이에요.' }], why: '화덕에서는 불꽃과 벽돌에서 열이 빛처럼 날아와요. 이것을 복사라고 해요. 위아래가 한꺼번에 구워져요.', wrong: { boil: '피자를 삶으면... 피자죽?!', steam: '찌면 찐빵처럼 하얘져요!' } },
+        { type: 'plate', base: 'pizza', t: '마무리 장식', tops: ['basil', 'oliveO', 'parmesan', 'mozz'], min: 1, keepPre: 1, show: [['tomatoSauce'], ['mozz', 0, 0], ['mozz', 0.65, 0.2], ['mozz', -0.6, 0.3], ['mozz', 0.2, -0.7], ['mozz', -0.45, -0.5], ['mozz', 0.15, 0.8], ['basil', 0.3, 0.3, 0.5], ['basil', -0.25, -0.1, 2], ['basil', 0.5, -0.4, 4], ['basil', -0.75, -0.1, 1], ['oliveO', -0.2, 0.55], ['oliveO', 0.7, -0.1]] },
       ],
       quiz: [{ q: '피자 반죽이 부푸는 까닭은?', a: ['효모가 만든 이산화탄소', '바람을 불어 넣어서', '물이 많아서'], w: '효모가 당을 먹고 이산화탄소를 내뿜으면 반죽 속에 방울이 가득 생겨요.' }, { q: '마르게리타 피자의 세 가지 색은?', a: ['빨강, 하양, 초록', '파랑, 노랑, 검정', '주황, 보라, 분홍'], w: '토마토, 모차렐라, 바질! 이탈리아 국기와 같은 색이에요.' }],
-      home: ['또띠야나 식빵을 피자 바탕으로 써도 좋아요.', '토마토 소스를 얇게 펴 발라요.', '모차렐라 치즈를 올려요.', '어른과 함께 200℃ 오븐에서 8~10분 구워요.', '꺼낸 뒤 바질을 뜯어 올려요.'] },
-    { id: 'spaghetti', c: 'eu', n: '토마토 스파게티', lv: 2, guest: 'cat', want: '포크로 돌돌 말아 먹는 빨간 국수요!', tech: ['boil', 'pan'], gift: ['pasta', 'basil'],
+      home: ['밀가루, 물, 소금, 효모! 반죽에는 이 네 가지만 들어가요.', '꾹꾹 치댄 반죽을 덮어 두 배로 부풀 때까지 기다려요.', '밀대 대신 손끝으로 가운데에서 바깥으로 펴요.', '으깬 토마토, 모차렐라, 바질, 올리브유만 올려요.', '집 오븐은 가장 뜨거운 온도로 예열해서 어른과 함께 7~10분 구워요.'] },
+    { id: 'spaghetti', c: 'eu', n: '스파게티 포모도로', lv: 2, guest: 'cat', want: '포크로 돌돌 말아 먹는 빨간 국수요!', tech: ['boil', 'pan'], gift: ['pasta', 'basil'],
       steps: [
-        { type: 'pick', need: ['pasta', 'tomato', 'garlic', 'onion', 'oliveoil'], decoy: ['kelp', 'banana', 'tofu'] },
-        { type: 'cut', items: [{ id: 'garlic', style: '편', n: 5 }, { id: 'onion', style: '다지기', n: 6 }] },
+        { type: 'pick', need: ['pasta', 'tomato', 'garlic', 'basil', 'oliveoil'], decoy: ['kelp', 'banana', 'tofu'] },
+        { type: 'cut', items: [{ id: 'garlic', style: '편', n: 5 }, { id: 'tomato', style: '깍둑', n: 6 }] },
+        { type: 'heat', t: '토마토 소스 졸이기', method: 'pan', name: '졸이기', food: 'tomatoSauce', toss: 3, tossT: '젓기', phases: [{ zone: [0.3, 0.55], t: 9, say: '마늘 향을 낸 올리브유에 토마토를! 약한 불로 뭉근하게.' }], why: '졸이면 물은 수증기로 날아가고 맛은 그대로 남아서 진해져요. 잘 익은 토마토는 그 자체로 달콤해요.' },
+        { type: 'season', t: '소스 간 맞추기', goal: { salt: 1, oliveoil: 1, basil: 1 }, extra: ['soy', 'sugar', 'vinegar'] },
         { type: 'heat', t: '면 삶기', method: 'boil', q: '딱딱한 면을 어떻게 할까?', opts: ['boil', 'oven', 'fry'], food: 'pasta', phases: [{ zone: [0.58, 0.86], t: 8, say: '소금 넣은 물에 팔팔! 가운데가 살짝 씹히면 알덴테예요.' }], why: '마른 면의 전분이 물을 먹고 부드러워져요. 가운데 심이 아주 조금 남은 상태를 이탈리아 말로 "알덴테"라고 해요.', wrong: { oven: '더 딱딱해져요. 이가 아파요!', fry: '바삭한 과자가 돼 버려요!' } },
-        { type: 'heat', t: '토마토 소스 졸이기', method: 'pan', name: '졸이기', food: 'tomatoSauce', toss: 3, tossT: '젓기', phases: [{ zone: [0.3, 0.55], t: 9, say: '약한 불로 뭉근하게. 물이 날아가 맛이 진해져요.' }], why: '졸이면 물은 수증기로 날아가고 맛은 그대로 남아서 진해져요.' },
-        { type: 'season', t: '소스 간 맞추기', goal: { salt: 1, sugar: 1, oliveoil: 1, pepper: 1 }, extra: ['soy', 'vinegar'] },
-        { type: 'mix', mode: 'stir', t: '면과 소스 섞기', a: '#ffe39a', b: '#ef7a4c', bits: '#d8331f', say: '면 삶은 물을 조금 넣고 빙글빙글!', done: '면 삶은 물의 전분이 소스를 면에 착 달라붙게 해요.' },
-        { type: 'plate', base: 'spaghetti', t: '돌돌 말아 담기', tops: ['meatball', 'basilTop', 'parmesan', 'tomatoW', 'olive'], min: 4, show: [['meatball', 0.3, 0.25], ['meatball', -0.32, 0.15], ['meatball', 0.02, -0.35], ['basilTop', 0, 0.02], ['parmesan', 0.1, 0.4], ['parmesan', -0.3, -0.2], ['parmesan', 0.4, -0.15]] },
+        { type: 'mix', mode: 'stir', t: '팬에서 면과 소스 섞기', a: '#ffe39a', b: '#ef7a4c', bits: '#d8331f', say: '면 삶은 물을 조금 넣고 빙글빙글!', done: '면 삶은 물의 전분이 소스를 면에 착 달라붙게 해요.' },
+        { type: 'plate', base: 'spaghetti', t: '돌돌 말아 담기', say: '재료가 단순할수록 재료 맛이 잘 보여요.', tops: ['basilTop', 'tomatoW', 'parmesan', 'oliveO'], min: 4, show: [['basilTop', 0, 0.02], ['tomatoW', 0.38, 0.25], ['tomatoW', -0.4, 0.12], ['tomatoW', 0.05, -0.42], ['basilTop', 0.3, -0.2, 2], ['parmesan', 0.1, 0.4], ['parmesan', -0.3, -0.25], ['oliveO', -0.15, 0.35]] },
       ],
       quiz: [{ q: '소스를 졸이면 맛이 진해지는 까닭은?', a: ['물이 날아가서', '소금이 늘어나서', '불이 맛을 넣어 줘서'], w: '물만 수증기로 날아가고 맛 성분은 남아요.' }, { q: '"알덴테"는 무슨 뜻일까요?', a: ['살짝 씹히는 면', '푹 퍼진 면', '튀긴 면'], w: '이로 씹는 느낌이 살짝 남은 상태를 말해요.' }],
-      home: ['큰 냄비에 물과 소금을 넣고 어른과 함께 끓여요.', '스파게티 면을 봉지에 적힌 시간보다 1분 짧게 삶아요.', '올리브유에 마늘과 양파를 볶고 토마토를 넣어 10분 졸여요.', '면과 면 삶은 물 한 국자를 넣어 섞어요.', '치즈 가루와 바질을 올려요.'] },
+      home: ['올리브유에 마늘을 약한 불로 데워 향을 내요. 불은 어른과 함께!', '잘 익은 토마토(또는 통조림 토마토)와 소금을 넣고 졸여요.', '큰 냄비에 소금물을 끓여 면을 1~2분 덜 삶아요.', '소스 팬에 면과 면 삶은 물을 넣고 섞어 마무리해요.', '불을 끄고 바질을 손으로 뜯어 넣어요. 치즈 가루는 취향껏!'] },
     // ===== 세계 =====
-    { id: 'taco', c: 'world', n: '타코', land: '멕시코', lv: 2, guest: 'llama', want: '올라! 손으로 들고 먹는 축제 음식 주세요!', tech: ['raw', 'stirfry', 'grill'], gift: ['tortilla', 'beef', 'salsa'],
+    { id: 'taco', c: 'world', n: '카르네 아사다 타코', land: '멕시코', lv: 2, guest: 'llama', want: '올라! 손으로 들고 먹는 축제 음식 주세요!', tech: ['grill'], gift: ['tortilla', 'beef', 'salsa'],
       steps: [
-        { type: 'pick', need: ['tortilla', 'beef', 'avocado', 'tomato', 'lime'], decoy: ['nori', 'tofu', 'radish'] },
-        { type: 'cut', items: [{ id: 'tomato', style: '깍둑', n: 5 }, { id: 'onion', style: '다지기', n: 5 }] },
-        { type: 'mix', mode: 'stir', t: '과카몰리 으깨기', a: '#8fb04a', b: '#b8d46a', bits: '#ee4a38', say: '아보카도를 으깨며 섞어요.', done: '라임즙을 넣으면 공기에 닿아 까맣게 변하는 걸 막아 줘요.' },
-        { type: 'heat', t: '소고기 볶기', method: 'stirfry', food: 'beefStir', toss: 4, phases: [{ zone: [0.6, 0.86], t: 8, say: '센 불에서 갈색이 될 때까지!' }], why: '고기가 갈색으로 변하며 고소해지는 것을 마이야르 반응이라고 해요. 140℃가 넘어야 일어나서 물에 삶으면 생기지 않아요.' },
-        { type: 'heat', t: '또띠야 굽기', method: 'grill', q: '또띠야에 불 향을 내려면?', opts: ['grill', 'boil', 'steam'], food: 'tortilla', flips: 1, phases: [{ zone: [0.45, 0.72], t: 6, say: '불 위에서 살짝! 부풀면 뒤집어요.' }], why: '숯불의 열은 빛처럼 곧장 날아와요. 난로 앞에서 얼굴이 뜨거운 것과 같아요.', wrong: { boil: '물에 넣으면 흐물흐물 찢어져요!', steam: '찌면 부드럽지만 불 향이 없어요!' } },
-        { type: 'season', t: '살사 간 맞추기', goal: { lime: 1, salt: 1, chiliflake: 1, cumin: 1 }, extra: ['sugar', 'soy'] },
-        { type: 'plate', base: 'taco', t: '타코 채우기', tops: ['beefT', 'tomatoD', 'guac', 'cabbageS', 'cilantro', 'limeW', 'hotsauce', 'sourcream'], min: 6, show: [-0.62, 0, 0.62].flatMap((x) => [['beefT', x, -0.3], ['beefT', x, 0.12], ['cabbageS', x, 0.4], ['tomatoD', x, -0.05], ['tomatoD', x, 0.42], ['guac', x, 0.2], ['cilantro', x, -0.28], ['cilantro', x, 0.45]]).concat([['limeW', 1.2, 0.3], ['limeW', -1.25, 0.1]]) },
+        { type: 'pick', need: ['tortilla', 'beef', 'onion', 'cilantro', 'lime'], decoy: ['nori', 'tofu', 'yogurt'] },
+        { type: 'season', t: '고기 밑간', goal: { lime: 1, salt: 1, pepper: 1 }, extra: ['sugar', 'soy'] },
+        { type: 'heat', t: '숯불에 소고기 굽기', method: 'grill', q: '카르네 아사다는 "구운 고기"라는 뜻! 어디에 구울까?', opts: ['grill', 'boil', 'steam'], food: 'steak', flips: 1, phases: [{ zone: [0.6, 0.86], t: 9, say: '센 숯불에 치이익! 신호가 오면 뒤집어요.' }], why: '고기가 갈색으로 변하며 고소해지는 것을 마이야르 반응이라고 해요. 140℃가 넘어야 잘 일어나서 물에 삶으면 생기지 않아요.', wrong: { boil: '삶으면 불 향이 없고 회색이 돼요!', steam: '찌면 고소한 갈색 껍질이 안 생겨요!' } },
+        { type: 'cut', items: [{ id: 'steak', style: '깍둑', n: 6 }, { id: 'onion', style: '다지기', n: 6 }], say: '고기를 5분 쉬게 한 다음 썰어야 육즙이 안 흘러요.' },
+        { type: 'heat', t: '옥수수 또띠야 굽기', method: 'grill', food: 'tortilla', flips: 1, phases: [{ zone: [0.45, 0.72], t: 6, say: '불 위에서 살짝! 부풀면 뒤집어요.' }], why: '숯불의 열은 빛처럼 곧장 날아와요. 난로 앞에서 얼굴이 뜨거운 것과 같아요.' },
+        { type: 'plate', base: 'taco', t: '타코 채우기', say: '고기, 양파, 고수, 살사, 라임! 멕시코 길거리 타코는 단순해요.', tops: ['steakT', 'onionD', 'cilantro', 'hotsauce', 'limeW', 'guac', 'radishS'], min: 6, show: [-0.62, 0, 0.62].flatMap((x) => [['steakT', x, -0.3], ['steakT', x, 0.08], ['steakT', x, 0.4], ['onionD', x, -0.12], ['onionD', x, 0.28], ['cilantro', x, -0.28], ['cilantro', x, 0.45]]).concat([['hotsauce', -0.62, 0.1], ['hotsauce', 0, 0.1], ['hotsauce', 0.62, 0.1], ['limeW', 1.2, 0.3], ['limeW', -1.25, 0.1]]) },
       ],
-      quiz: [{ q: '고기가 갈색으로 구워지며 고소해지는 것은?', a: ['마이야르 반응', '삼투압', '발효'], w: '단백질과 당이 높은 온도에서 만나 수백 가지 향을 만들어요.' }, { q: '또띠야의 전통 재료는?', a: ['옥수수', '김', '감자'], w: '멕시코는 옥수수의 고향이에요. 수천 년 전부터 옥수수 빵을 먹었어요.' }],
-      home: ['또띠야를 마른 팬에 어른과 함께 살짝 구워요.', '다진 소고기를 소금, 쿠민으로 간해 볶아요.', '토마토와 양파를 잘게 썰어 라임즙과 섞으면 살사!', '아보카도를 포크로 으깨요.', '좋아하는 재료를 마음껏 넣어 반으로 접어요.'] },
+      quiz: [{ q: '고기가 갈색으로 구워지며 고소해지는 것은?', a: ['마이야르 반응', '삼투압', '발효'], w: '단백질과 당이 높은 온도에서 만나 수백 가지 향을 만들어요.' }, { q: '또띠야의 전통 재료는?', a: ['옥수수', '김', '감자'], w: '멕시코는 옥수수의 고향이에요. 수천 년 전부터 옥수수를 먹었어요.' }],
+      home: ['얇은 소고기를 라임즙과 소금으로 밑간해요.', '어른과 함께 뜨거운 불판에 앞뒤로 구워 5분 쉬게 해요.', '고기를 잘게 썰고, 양파와 고수를 다져요.', '옥수수 또띠야를 마른 팬에 따끈하게 데워요.', '고기, 양파, 고수, 살사를 올리고 라임을 꾹 짜요.'] },
     { id: 'curry', c: 'world', n: '치킨 카레', land: '인도', lv: 2, guest: 'elephant', want: '향신료 향기가 솔솔 나는 노란 요리가 그리워요.', tech: ['ferment', 'boil'], gift: ['curry'],
       steps: [
         { type: 'pick', need: ['chicken', 'milk', 'onion', 'turmeric', 'ginger'], decoy: ['nori', 'pasta', 'strawberry'] },
         { type: 'ferment', t: '요거트 만들기', microbe: 'lacto', mn: '유산균', opts: [['차가운 냉장고', '4℃'], ['따뜻한 담요 속', '42℃'], ['펄펄 끓는 물', '100℃']], right: 1, unit: '시간', max: 14, zone: [0.44, 0.72], early: '아직 묽은 우유', mid: '새콤한 요거트', late: '너무 신 요거트', why: '요거트 유산균은 사람 체온보다 조금 더 따뜻한 42℃쯤에서 제일 신나게 일해요.', out: '젖산', say: '유산균이 우유의 당을 먹고 젖산을 만들면 우유가 몽글몽글 굳어요!' },
         { type: 'season', t: '카레 향신료 섞기', goal: { turmeric: 1, cumin: 1, coriander: 1, chiliflake: 1 }, extra: ['sugar', 'soy'] },
         { type: 'heat', t: '향신료 볶기', method: 'stirfry', name: '향 내기', food: 'spices', toss: 3, phases: [{ zone: [0.3, 0.54], t: 7, say: '약한 불에서 천천히! 향신료는 금방 타요.' }], why: '향신료의 향은 기름에 녹아요. 그래서 물을 넣기 전에 먼저 기름에 볶아요.' },
-        { type: 'order', t: '카레 끓이는 순서', items: ['onion', 'chicken', 'tomato', 'yogurt'], liquid: '#e08a1e', rule: '단단한 것 먼저, 부드러운 요거트는 맨 끝!', why: '요거트를 처음부터 끓이면 몽글몽글 갈라져요. 마지막에 넣어야 부드러워요.' },
+        { type: 'order', t: '카레 끓이는 순서', items: ['onion', 'ginger', 'tomato', 'chicken', 'yogurt'], liquid: '#e08a1e', rule: '양파를 갈색으로 볶는 것이 시작, 요거트는 맨 끝!', why: '양파를 오래 볶으면 달콤해지고, 생강으로 향을, 토마토로 새콤함을 더해요. 요거트는 불을 줄이고 마지막에 넣어야 몽글몽글 갈라지지 않아요.' },
         { type: 'heat', t: '카레 끓이기', method: 'boil', name: '끓이기', q: '닭고기를 속까지 부드럽게!', opts: ['boil', 'grill', 'fry'], food: 'curry', phases: [{ zone: [0.34, 0.6], t: 9, say: '중불에서 보글보글. 닭고기는 속까지 완전히!' }], why: '닭고기는 속까지 75℃ 이상 되어야 안전해요. 물속에서 천천히 끓이면 속까지 골고루 익어요.', wrong: { grill: '구우면 국물이 다 떨어져요!', fry: '튀기면 치킨이 되죠. 오늘은 카레!' } },
-        { type: 'plate', base: 'curry', t: '카레 담기', tops: ['chickenC', 'yogurtS', 'cilantro', 'naan', 'cashew', 'chiliRing'], min: 5, show: [['chickenC', 0.35, 0.25], ['chickenC', 0.6, -0.25], ['chickenC', -0.15, 0.6], ['chickenC', 0.15, -0.6], ['naan', 0.85, 0.55, 0.5], ['cilantro', -0.5, -0.25], ['cilantro', 0.3, 0], ['cashew', 0.1, 0.35], ['cashew', 0.75, 0.1], ['cashew', -0.4, 0.5]] },
+        { type: 'plate', base: 'curry', t: '카레 담기', tops: ['chickenC', 'yogurtS', 'cilantro', 'naan', 'chiliRing'], min: 5, show: [['chickenC', 0.35, 0.25], ['chickenC', 0.6, -0.25], ['chickenC', -0.15, 0.6], ['chickenC', 0.15, -0.6], ['naan', 0.85, 0.55, 0.5], ['cilantro', -0.5, -0.25], ['cilantro', 0.3, 0], ['yogurtS', 0.05, 0.3], ['cilantro', -0.4, 0.45]] },
       ],
       quiz: [{ q: '카레를 노랗게 만드는 향신료는?', a: ['강황', '후추', '깨'], w: '강황에는 커큐민이라는 노란 색소가 있어요.' }, { q: '우유가 요거트로 변하게 하는 것은?', a: ['유산균', '설탕', '얼음'], w: '유산균이 만든 젖산이 우유 단백질을 몽글몽글 굳혀요.' }],
-      home: ['닭고기를 요거트와 카레 가루에 30분 재워요.', '생닭을 만진 손과 도마는 비누로 씻어요.', '양파를 갈색이 될 때까지 볶아요. 불은 어른과 함께!', '닭고기와 물을 넣고 20분 끓여요.', '밥이나 난과 함께 먹어요.'] },
+      home: ['양파를 잘게 썰어 기름에 갈색이 될 때까지 볶아요. 불은 어른과 함께!', '다진 생강과 마늘, 토마토를 넣고 강황, 고수씨, 고춧가루를 볶아요.', '닭고기를 넣고, 불을 줄여 잘 저은 요거트를 넣어요.', '생닭을 만진 손과 도마는 비누로 씻어요.', '뚜껑을 덮고 속까지 익힌 뒤 가람마살라와 고수를 뿌려요.'] },
     { id: 'pho', c: 'world', n: '쌀국수', land: '베트남', lv: 3, guest: 'panda', want: '맑고 향긋한 국물 국수 한 그릇이요!', tech: ['boil'], gift: ['lime', 'herb'],
       steps: [
-        { type: 'pick', need: ['ricenoodle', 'beef', 'onion', 'cilantro', 'lime'], decoy: ['mozzarella', 'flour', 'gochujang'] },
-        { type: 'heat', t: '육수 우리기', method: 'boil', name: '우리기', food: 'phoBroth', skim: 4, phases: [{ zone: [0.22, 0.48], t: 12, say: '약한 불로 오래오래. 떠오르는 거품은 걷어요!' }], why: '뼈와 고기의 감칠맛이 천천히 물에 녹아 나와요. 거품을 걷어 내면 국물이 맑아져요.' },
+        { type: 'pick', need: ['ricenoodle', 'beef', 'onion', 'ginger', 'cilantro'], decoy: ['mozzarella', 'flour', 'gochujang'] },
+        { type: 'heat', t: '양파와 생강 굽기', method: 'grill', food: 'charOnion', flips: 1, phases: [{ zone: [0.6, 0.88], t: 6, say: '겉이 까맣게 그을려도 괜찮아요! 이게 비법이에요.' }], why: '양파와 생강을 불에 구우면 달콤하고 구수한 향이 생겨 국물이 깊어져요.' },
+        { type: 'heat', t: '육수 우리기', method: 'boil', name: '우리기', food: 'phoBroth', skim: 4, phases: [{ zone: [0.22, 0.48], t: 12, say: '소뼈에 구운 양파, 팔각, 계피를 넣고 약한 불로 오래오래!' }], why: '뼈와 고기의 감칠맛이 천천히 물에 녹아 나와요. 거품을 걷어 내면 국물이 맑아져요.' },
         { type: 'cut', items: [{ id: 'beef', style: '포', n: 7 }, { id: 'scallion', style: '송송', n: 8 }], say: '종이처럼 얇게! 살짝 얼린 고기가 썰기 쉬워요.' },
         { type: 'heat', t: '쌀국수 데치기', method: 'boil', q: '얇은 쌀국수 면은?', opts: ['boil', 'fry', 'oven'], food: 'ricenoodle', phases: [{ zone: [0.55, 0.85], t: 4, say: '쌀국수 면은 얇아서 금방 익어요. 살짝만!' }], why: '밀 대신 쌀로 만든 면이에요. 얇아서 뜨거운 물에 잠깐이면 충분해요.', wrong: { fry: '튀기면 과자처럼 부풀어요!', oven: '오븐에서는 더 딱딱해져요!' } },
-        { type: 'season', t: '국물 간 맞추기', goal: { fishsauce: 1, lime: 1, sugar: 1, salt: 1 }, extra: ['gochujang', 'sesameoil'] },
+        { type: 'season', t: '국물 간 맞추기', goal: { fishsauce: 1, sugar: 1, salt: 1 }, extra: ['gochujang', 'sesameoil'] },
         { type: 'plate', base: 'pho', t: '생고기와 허브 올리기', say: '얇은 생소고기는 뜨거운 국물이 닿으면 그릇 안에서 익어요!', tops: ['beefSlice', 'nSprout2', 'cilantro', 'onionS', 'limeW', 'chiliRing', 'basilTop', 'scallion'], min: 6, show: [['beefSlice', -0.3, -0.2, 0.3], ['beefSlice', 0.05, -0.35, 1.2], ['beefSlice', -0.45, 0.15, 2], ['beefSlice', 0, 0.02, 0.6], ['nSprout2', 0.55, 0.2], ['onionS', 0.15, 0.4], ['onionS', 0.35, 0.5], ['cilantro', -0.1, 0.5], ['cilantro', 0.3, -0.05], ['limeW', 0.6, -0.4], ['chiliRing', -0.5, 0.5], ['chiliRing', 0.1, 0.25], ['basilTop', -0.65, -0.35], ['scallion', 0.1, -0.1]] },
       ],
       quiz: [{ q: '쌀국수 면의 재료는?', a: ['쌀', '밀', '메밀'], w: '쌀이 많이 나는 베트남에서는 쌀로 국수를 만들어요.' }, { q: '맑은 국물을 만들려면?', a: ['약한 불로 끓이며 거품을 걷는다', '가장 센 불로 끓인다', '우유를 넣는다'], w: '센 불로 끓이면 기름과 찌꺼기가 섞여 뿌옇게 돼요.' }],
-      home: ['시판 소고기 육수에 구운 양파와 생강을 넣어 끓여요.', '쌀국수 면을 찬물에 30분 불려요.', '끓는 물에 면을 20초 데쳐요. 뜨거운 물은 어른이!', '얇은 소고기를 올리고 펄펄 끓는 국물을 부어요.', '라임, 숙주, 고수를 취향대로 넣어요.'] },
+      home: ['소뼈를 한 번 데쳐 첫 물을 버리고 깨끗이 씻어요.', '구운 양파와 생강, 팔각, 계피를 넣고 약한 불에 오래 끓여요. 시판 육수도 좋아요.', '국물은 소금, 얼음설탕 조금, 느억맘(액젓)으로 간해요.', '면을 데쳐 담고 얇은 소고기에 펄펄 끓는 국물을 부어요. 어른이 해 주세요!', '라임과 숙주, 고수는 먹기 직전에 취향대로 넣어요.'] },
   ];
   G.recipes = R; G.recipe = {}; R.forEach((r) => (G.recipe[r.id] = r));
-  G.STEP = { pick: '재료 고르기', wash: '깨끗이 씻기', cut: '썰기', season: '양념하기', mix: '섞기', heat: '익히기', ferment: '발효하기', sprinkle: '뿌리기', roll: '돌돌 말기', fold: '만두 빚기', press: '초밥 쥐기', spread: '반죽 펴기', order: '순서 맞추기', choice: '골라 보기', plate: '담기' };
+  G.STEP = { pick: '재료 고르기', wash: '깨끗이 씻기', cut: '썰기', season: '양념하기', mix: '섞기', heat: '익히기', ferment: '발효하기', sprinkle: '뿌리기', roll: '돌돌 말기', fold: '만두 빚기', press: '초밥 쥐기', spread: '반죽 펴기', order: '순서 맞추기', choice: '골라 보기', beat: '박자 맞추기', clock: '시간 맞추기', plate: '담기' };
   G.CUT = { 채: ['채썰기', '가늘고 길게! 빨리 익고 양념이 잘 배요.'], 막대: ['막대썰기', '연필처럼 길쭉하게! 씹는 맛이 살아요.'], 깍둑: ['깍둑썰기', '주사위 모양! 크기가 같아야 똑같이 익어요.'], 다지기: ['다지기', '아주 잘게! 향과 맛이 많이 나와요.'], 송송: ['송송썰기', '동글동글 얇게! 고명으로 딱 좋아요.'], 반달: ['반달썰기', '둥근 것을 반으로 갈라 반달 모양!'], 편: ['편썰기', '납작하고 얇게! 모양이 그대로 보여요.'], 포: ['포 뜨기', '비스듬히 얇게! 입에서 부드러워요.'], 통: ['통썰기', '생긴 그대로 동그랗게!'] };
-  G.RANK = [[0, '설거지 요정'], [3, '꼬마 조수'], [8, '재료 탐정'], [14, '불 조절 고수'], [22, '맛의 마법사'], [32, '꼬마 셰프'], [42, '수석 셰프'], [48, '세계 요리왕']];
+  G.RANK = [[0, '설거지 요정'], [3, '꼬마 조수'], [8, '재료 탐정'], [14, '불 조절 고수'], [22, '맛의 마법사'], [32, '꼬마 셰프'], [42, '수석 셰프'], [48, '세계 요리왕'], [80, '재료 박사'], [115, '전설의 셰프'], [156, '별빛 요리 신']];
   G.rank = (s = G.totalStars()) => { let r = 0; G.RANK.forEach((x, i) => { if (s >= x[0]) r = i; }); return { i: r, n: G.RANK[r][1], next: G.RANK[r + 1] }; };
   /** 이 요리를 만들 수 있는가: 섬이 열렸고, 같은 섬의 바로 앞 요리를 완성했거나 첫 요리 */
   G.landOpen = (c) => G.S.openAll || (c === 'lab' ? Object.keys(G.S.stars).length >= G.LAND.lab.need : G.totalStars() >= G.LAND[c].need);
-  G.recipeOpen = (id) => { if (G.S.openAll) return true; const r = G.recipe[id], L = R.filter((x) => x.c === r.c), i = L.indexOf(r); return G.landOpen(r.c) && (i === 0 || !!G.S.stars[L[i - 1].id]); };
+  G.recipeOpen = (id) => { if (G.S.openAll) return true; const r = G.recipe[id], L = R.filter((x) => x.c === r.c && x.m === r.m), i = L.indexOf(r); return G.landOpen(r.c) && (i === 0 || !!G.S.stars[L[i - 1].id]); };
 })();
