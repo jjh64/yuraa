@@ -1,0 +1,19 @@
+{
+  "name": "냠냠 식탁 세계 - 3D 요리 게임",
+  "short_name": "냠냠 식탁",
+  "description": "세계 요리 52가지를 씻고 썰고 볶으며 배우는 초등학생 3D 요리 게임",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffaf0",
+  "theme_color": "#7cc8ea",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

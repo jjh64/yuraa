@@ -29,7 +29,7 @@
 - 서비스 워커는 같은 폴더 범위(scope)에서만 동작합니다. 파일 구조를 변경하면 `start_url`과 등록 경로를 같이 조정하세요.
 
 ## 요리 게임
-- [냠냠 식탁 세계](cooking-game/): 초등학생을 위한 3D 요리 게임입니다. `cooking-game/index.html`을 열면 바로 시작합니다.
+- [냠냠 식탁 세계](cooking-game/): 초등학생을 위한 3D 요리 게임입니다. https://jjh64.github.io/yuraa/cooking-game/ 에서 바로 시작합니다.
 
 ---
 문제나 개선이 필요하면 알려주세요. 즐거운 학습 되세요!

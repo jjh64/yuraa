@@ -4,6 +4,17 @@
 
 ## 실행하기
 
+**사이트: https://jjh64.github.io/yuraa/cooking-game/**
+
+`main` 브랜치에 올라간 내용이 GitHub Pages로 몇 분 안에 반영됩니다.
+
+홈 화면에 앱처럼 설치할 수 있고, 한 번 연 뒤에는 인터넷이 없어도 열립니다.
+
+- iPad, iPhone: Safari에서 열고 공유 버튼 → **홈 화면에 추가**
+- Android, PC: Chrome에서 열고 메뉴 → **앱 설치** 또는 **홈 화면에 추가**
+
+내 컴퓨터에서 파일로 열 수도 있습니다.
+
 `index.html`을 더블클릭하면 바로 열립니다. 설치, 빌드, 인터넷 연결이 필요 없습니다.
 GitHub Pages 같은 정적 호스팅에 폴더째 올려도 됩니다. 휴대폰, 태블릿, PC에서 터치나 마우스로 플레이합니다.
 
@@ -58,6 +69,7 @@ GitHub Pages 같은 정적 호스팅에 폴더째 올려도 됩니다. 휴대폰
 | `js/models.js`, `food.js`, `more.js`, `props.js`, `chars.js` | 재료, 완성 요리, 조리 도구, 캐릭터 모델 |
 | `js/stage.js` | 화면, 카메라, 조명, 효과 |
 | `js/ui.js`, `css/style.css` | 말풍선, 버튼, 도감·앨범·가게 창 |
+| `manifest.webmanifest`, `sw.js`, `icons/` | 홈 화면 앱과 오프라인 실행. 파일을 새로 만들면 `sw.js` 목록에도 적습니다 |
 | `js/core.js`, `main.js` | 저장, 소리, 시간 처리 / 식탁 세계(섬 고르기) |
 
 새 요리는 `js/menu.js`의 목록에 단계를 적어 추가하고, 그릇 모양을 `js/more.js`의 `G.base`에 더하면 됩니다. 재료 주인공을 늘리려면 `js/data.js`의 `G.THEME`에 한 줄을 더합니다.

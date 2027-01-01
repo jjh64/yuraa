@@ -6,6 +6,13 @@
 <meta name="claude:search" content="초등학생을 위한 3D 요리 게임. 접시 섬을 돌며 한식, 중식, 일식, 양식, 세계 요리 32가지와 달걀·감자·두부·닭고기가 주인공인 요리 20가지를 씻고 썰고 볶고 발효시켜 만들고, 퓨전 연구소에서 새 요리를 발명한다. A 3D cooking game for kids in Korean with rhythm chopping, heat control, fermentation and plating mini games, like a toy kitchen cooking simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#7cc8ea">
+<meta name="description" content="세계 요리 52가지를 씻고 썰고 볶으며 배우는 초등학생 3D 요리 게임">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="냠냠 식탁">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -42,5 +49,9 @@
 <script src="js/kitchen.js"></script>
 <script src="js/fusion.js"></script>
 <script src="js/main.js"></script>
+<script>
+// 사이트로 열었을 때만: 홈 화면 앱과 오프라인 실행
+if ('serviceWorker' in navigator && window.top === window && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
 </body>
 </html>
