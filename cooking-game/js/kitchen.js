@@ -41,6 +41,7 @@
     const r = G.recipe[id], an = G.animals[r.guest], me = { img: U.guest(r.guest), who: an.n }, X = { lv: r.lv, scores: [] }, before = { lands: Object.keys(G.LAND).filter(G.landOpen) };
     G.newSession(); if (G.cur) G.cur.close(); G.audio.init(); U.dish(id);
     await U.iris(async () => { G.closeHub(); G.enterKitchen(r.c, r.guest); U.stepBar(0); crew(0); U.panel(''); U.say(''); });
+    if (from >= r.steps.length) from = 0; // 레시피가 바뀌어 단계가 줄었으면 처음부터
     if (from > 0 && G.S.progress && G.S.progress.id === id) X.scores = G.S.progress.sc.slice();
     else {
       from = 0; await G.wait(0.2); G.guest.userData.jump(2, 0.5); G.sfx.pop(); U.say(`<b>${an.n}</b> ${r.want}`, me); G.guest.userData.talk(2);
