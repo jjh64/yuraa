@@ -30,21 +30,21 @@
   U.top = (id) => U.thumb('t' + id, () => (G.isDraw(id) ? G.M.grp([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => G.makeTop(id).at(i * 0.09, 0, Math.sin(i * 0.9) * 0.14))) : G.makeTop(id)), { pitch: 0.8 });
   U.dish = (id) => U.thumb('d' + id, () => G.fullDish(id), { pitch: 0.75, fit: ['gimbap', 'sushi', 'eggroll', 'onigiri'].includes(id) ? 0.94 : 0.78, size: 340 });
   U.hat = (id) => U.thumb('h' + id, () => G.hats[id].f());
-  U.guest = (id) => U.thumb('g' + id, () => G.makeAnimal(id).userData.head.clone(), { pitch: 0.05, yaw: 0.15, fit: 0.72 });
+  U.guest = (id) => U.thumb('g' + id, () => G.makeGuest(id).userData.head.clone(), { pitch: 0.05, yaw: 0.15, fit: 0.72 });
   U.mong = () => U.thumb('mong' + G.S.hat, () => G.makeMong(), { pitch: 0.06, yaw: 0.2, fit: 0.62 });
 
   // ---------- 말풍선 ----------
   const bub = $('#bubble'), bp = $('p', bub), bi = $('img', bub);
   U.say = (t, o = {}) => {
     if (!t) { bub.hidden = true; return; }
-    bub.hidden = false; bi.src = o.img || U.mong(); bi.alt = o.who || '만두 요정 몽이'; bp.innerHTML = t; G.speak(t);
+    if (bub.hidden || bi.dataset.w !== (o.who || '')) { bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in'); } bi.dataset.w = o.who || ''; bub.hidden = false; bi.src = o.img || U.mong(); bi.alt = o.who || '만두 요정 몽이'; bp.innerHTML = t; G.speak(t);
     if (G.mong && !o.img) { G.mong.userData.mood(o.mood || 'happy'); G.mong.userData.talk(Math.min(2.4, 0.5 + t.length * 0.045)); }
     U.fit();
   };
   U.chip = (t) => { const c = $('#chip'); c.hidden = !t; c.textContent = t || ''; };
   // ---------- 조작판: 내용을 바꾸면 카메라의 안전 영역도 함께 맞춘다 ----------
   const pan = $('#panel');
-  U.panel = (h) => { pan.innerHTML = h || ''; U.fit(); return pan; };
+  U.panel = (h) => { const was = pan.innerHTML !== ''; pan.innerHTML = h || ''; if (h && !was) { pan.classList.remove('in'); void pan.offsetWidth; pan.classList.add('in'); } U.fit(); return pan; };
   U.fit = () => {
     const side = matchMedia('(max-height:520px) and (min-width:640px)').matches;
     const chip = $('#chip'), top = bub.hidden ? 62 : bub.offsetTop + bub.offsetHeight + 8;
@@ -95,11 +95,12 @@
   U.book = (tab = 'ing') => {
     const S = G.S, all = Object.keys(G.ING), have = all.filter((k) => S.cards[k]).length;
     const body = () => {
+      if (tab === 'gst') return `<p class="sub">요리를 완성하면 찾아와 맛을 평가해 줘요. 입맛을 알면 더 높은 점수를 받을 수 있어요.</p><div class="ladder gst">${G.VIP.map((id) => { const g = G.vips[id], o = S.guests[id], W = G.TASTE_WORD; return `<div class="${o ? '' : 'lock'}"><img alt="" src="${U.guest(id)}"><div><h3>${o ? g.n : '???'}<small>${G.friend(o)}${o ? `, ${o.n}번 만남` : ''}</small></h3><p>${o ? `${g.d}<br><b>좋아해요</b> ${g.like.map((t) => W[t]).join(', ')}${g.no.length ? `<br><b>못 먹어요</b> ${g.no.map((t) => G.NO_WORD[t]).join(', ')}` : ''}` : `힌트: ${W[g.like[0]]}${G.jo(W[g.like[0]], '을', '를')} 좋아하는 손님이에요.`}</p></div></div>`; }).join('')}</div>`;
       if (tab === 'ing') { const by = {}; all.forEach((k) => (by[G.ING[k].g] = by[G.ING[k].g] || []).push(k)); return `<div class="info" hidden></div><div class="cards">${Object.values(by).flat().map((k) => `<button class="${S.cards[k] ? '' : 'lock'}" data-i="${k}"><img alt="" loading="lazy" src="${U.ing(k)}">${S.cards[k] ? G.ING[k].n : '???'}</button>`).join('')}</div>`; }
       if (tab === 'tech') return `<p class="sub">위에서 아래로 갈수록 뜨거워져요. 요리를 완성하면 조리법이 열려요.</p><div class="ladder">${Object.entries(G.TECH).map(([k, t]) => `<div class="${S.tech[k] ? '' : 'lock'}"><span class="hd" style="background:${t.c}">${t.n}<small>${t.t}</small></span><p>${S.tech[k] ? `<b style="font-weight:400;color:${t.c}">${t.how}.</b> ${t.d}` : '이 조리법을 쓰는 요리를 만들어 보세요.'}</p></div>`).join('')}</div>`;
       return `<p class="sub">재료를 어떻게 섞으면 나올까요? 힌트를 보고 퓨전 연구소에서 찾아보세요.</p><div class="ladder">${G.SECRETS.map((s, i) => `<div class="${S.secrets[i] ? '' : 'lock'}"><span class="hd" style="background:#ef7a2a">${S.secrets[i] ? s.n : '비밀 ' + (i + 1)}</span><p>${S.secrets[i] ? s.d : s.hint}</p></div>`).join('')}</div>`;
     };
-    const s = U.sheet(`<h2>몽이의 비밀 노트</h2><p class="sub">재료 ${have}/${all.length}, 조리법 ${Object.keys(S.tech).length}/${Object.keys(G.TECH).length}, 비밀 요리 ${Object.keys(S.secrets).length}/${G.SECRETS.length}</p><div class="tabs">${[['ing', '재료'], ['tech', '불의 사다리'], ['sec', '비밀 퓨전']].map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div><div class="bd">${body()}</div>`, { focus: false });
+    const s = U.sheet(`<h2>몽이의 비밀 노트</h2><p class="sub">재료 ${have}/${all.length}, 조리법 ${Object.keys(S.tech).length}/${Object.keys(G.TECH).length}, 손님 ${Object.keys(S.guests).length}/${G.VIP.length}, 비밀 요리 ${Object.keys(S.secrets).length}/${G.SECRETS.length}</p><div class="tabs">${[['ing', '재료'], ['tech', '불의 사다리'], ['gst', '손님'], ['sec', '비밀 퓨전']].map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div><div class="bd">${body()}</div>`, { focus: false });
     s.el.addEventListener('click', (e) => {
       const t = e.target.closest('[data-t]'), i = e.target.closest('[data-i]');
       if (t) { tab = t.dataset.t; s.el.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b === t)); $('.bd', s.el).innerHTML = body(); }

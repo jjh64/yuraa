@@ -1,10 +1,10 @@
 // 냠냠 식탁 세계 서비스 워커: 인터넷이 없어도 열리게 파일을 저장해 둔다.
 // 온라인이면 늘 새 파일을 먼저 받으므로 게임을 고쳐도 이 파일은 그대로 두면 된다. 파일을 추가하면 아래 목록에 적는다.
-const CACHE = 'yumyum-v1';
+const CACHE = 'yumyum-v2';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './icons/icon-192.png', './icons/icon-180.png',
   './vendor/three.min.js', './vendor/jua.woff2',
-  ...['core', 'stage', 'models', 'food', 'chars', 'props', 'more', 'data', 'menu', 'ui', 'steps', 'steps2', 'kitchen', 'fusion', 'main'].map((f) => `./js/${f}.js`),
+  ...['core', 'stage', 'models', 'food', 'chars', 'props', 'guests', 'more', 'data', 'menu', 'ui', 'steps', 'steps2', 'taste', 'kitchen', 'fusion', 'main'].map((f) => `./js/${f}.js`),
 ];
 
 self.addEventListener('install', (e) => {

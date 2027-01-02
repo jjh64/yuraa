@@ -7,7 +7,7 @@
 
   // ---------- 단계 무대: 끝나거나 나가면 한꺼번에 치운다 ----------
   G.openStep = () => {
-    const g = grp(), waits = [], ticks = [], ends = []; st.scene.add(g);
+    const g = grp(), waits = [], ticks = [], ends = []; st.scene.add(g); st.drift = 0;
     const S = {
       g, add: (...o) => { g.add(...o); return o[0]; },
       tick: (f) => { ticks.push(f); }, end: (f) => ends.push(f),
@@ -29,7 +29,7 @@
     el.addEventListener('pointerdown', d); addEventListener('pointerup', u); addEventListener('pointercancel', u); el.addEventListener('contextmenu', (e) => e.preventDefault());
     S.end(() => { removeEventListener('pointerup', u); removeEventListener('pointercancel', u); }); S.space = on; S.spaceUp = off;
   };
-  const praise = (p, q) => { if (q > 0.8) { fx.text(p, '완벽해!', 'p'); G.sfx.perfect(); } else if (q > 0.45) { fx.text(p, '좋아!', 'g'); G.sfx.good(); } else { fx.text(p, '아차!', 'b'); G.sfx.clunk(); } };
+  const praise = (p, q) => { if (q > 0.8) { if (G.mong) { G.mong.userData.act('clap', 1.1); G.mong.userData.jump(1, 0.25); } if (G.guest) G.guest.userData.act('nod', 1); fx.text(p, '완벽해!', 'p'); G.sfx.perfect(); } else if (q > 0.45) { fx.text(p, '좋아!', 'g'); G.sfx.good(); } else { fx.text(p, '아차!', 'b'); G.sfx.clunk(); } };
   G.steam = steam; G.holdBtn = hold; G.view = view;
 
   // ================= 1. 재료 고르기 =================
@@ -277,7 +277,7 @@
     U.say('<b>위로 쓱쓱</b> 밀어서 말아요. 너무 급하면 속이 튀어나와요!'); U.panel(`<div class="card"><div class="lab"><span>말린 정도</span><span id="sv">위로 밀어요</span></div><div class="meter" style="height:20px"><i id="mb"></i></div></div>`);
     S.move((q) => { if (!q.down || k >= 1) return; const up = -q.dy; if (up > 0) { spd = spd * 0.7 + up * 0.3; k = Math.min(1, k + Math.min(up, 16) / 620); if (spd > 34 && t - last > 0.5) { last = t; fast++; G.sfx.bad(); fx.text(roll, '살살!', 'b'); } else if (t - last > 0.25) { last = t; G.sfx.squish(); } } }); S.space = () => { k = Math.min(1, k + 0.08); G.sfx.squish(); }; G.probe = { type: 'roll', done: () => k >= 1 };
     S.tick((dt) => { t += dt; spd *= 0.96; vis += (k - vis) * Math.min(1, dt * 8); place(); const m = $('#mb'); if (m) { m.style.width = k * 100 + '%'; $('#sv').textContent = spd > 28 ? '조금만 천천히' : k > 0.02 ? '좋아요!' : '위로 밀어요'; } });
-    await S.until(() => k >= 1 && vis > 0.985); S.noInput(); fx.text(roll, '돌돌!', 'g'); await G.wait(0.5); G.to(st.view, { z: -1.1, h: 4 }, 0.5); const s = await timing(S, { n: 3, say: '마지막으로 <b>꾹꾹</b> 눌러 단단하게! 초록 원에 맞춰요.', b: '꾹!', at: V(0, 0.7, roll.position.z), hit: (q) => { G.run(0.35, (e) => { const R = 0.54 * (1 - Math.sin(e * PI) * 0.22 * q); roll.scale.y = R; }, G.ease.lin); G.sfx.squish(); } });
+    await S.until(() => k >= 1 && vis > 0.985); S.noInput(); fx.text(roll, '돌돌!', 'g'); await G.wait(0.5); st.frame({ z: -1.1, h: 4 }, 0.5); const s = await timing(S, { n: 3, say: '마지막으로 <b>꾹꾹</b> 눌러 단단하게! 초록 원에 맞춰요.', b: '꾹!', at: V(0, 0.7, roll.position.z), hit: (q) => { G.run(0.35, (e) => { const R = 0.54 * (1 - Math.sin(e * PI) * 0.22 * q); roll.scale.y = R; }, G.ease.lin); G.sfx.squish(); } });
     fx.burst(roll.position, { n: 26, color: ['#ffc62b', '#fffaf0', '#4c9a3b'], speed: 3 }); await G.wait(0.7); return { s: G.clamp(0.45 - fast * 0.05, 0.2, 0.45) + s * 0.55, t: '탱탱한 김밥 완성!', d: '김의 매끈한 면이 바깥으로 가야 예뻐요. 꼭꼭 눌러 말면 밥알끼리 붙어 풀리지 않아요. 쌀 전분의 끈끈한 힘이랍니다.' };
   };
   /** 줄어드는 원에 맞춰 누르기(여러 단계에서 함께 씀) */

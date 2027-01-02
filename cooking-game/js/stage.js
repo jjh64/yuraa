@@ -41,7 +41,14 @@
   // view: 화면의 '안전한 영역'(위아래 UI를 뺀 부분)에 w×h 크기의 공간이 꽉 차게 보이도록 한다
   const v = (st.view = { x: 0, y: 0, z: 0, w: 8, h: 6, pitch: 0.75, yaw: 0, shake: 0 });
   let W = 1, H = 1;
-  st.frame = (to, dur = 0.9) => (dur ? G.to(v, to, dur, G.ease.io) : (Object.assign(v, to), Promise.resolve()));
+  // 카메라도 스프링으로 따라간다: 움직이는 도중에 목표가 바뀌어도 속도가 이어져 끊기지 않는다
+  const KV = ['x', 'y', 'z', 'w', 'h', 'pitch', 'yaw'], goal = {}, mid = {}, vel = {}, KP = ['top', 'bottom', 'right'], pv = { top: 0, bottom: 0, right: 0 };
+  KV.forEach((k) => { goal[k] = mid[k] = v[k]; vel[k] = 0; });
+  let cw = 9, drift = 0;
+  st.drift = 0; // 1이면 구경하는 장면: 카메라가 아주 천천히 숨 쉬듯 흔들린다
+  st.frame = (to, dur = 0.9) => { Object.assign(goal, to); if (dur) { cw = 8.6 / dur; return G.wait(dur); } KV.forEach((k) => { v[k] = mid[k] = goal[k]; vel[k] = 0; }); return Promise.resolve(); };
+  /** 출렁임 없이 목표에 닿는 스프링(정확한 해라서 프레임이 늦어도 안전하다) */
+  const glide = (x, to, vl, w, dt) => { const d = x - to, a = (vl + w * d) * dt, e = Math.exp(-w * dt); return [to + (d + a) * e, (vl - w * a) * e]; };
   /** 안전한 화면이 세로로 긴가? 물건을 몇 줄로 놓을지 정할 때 쓴다 */
   st.tall = () => (innerWidth - st.padTo.right) / Math.max(1, innerHeight - st.padTo.top - (st.padTo.right ? 0 : 150)) < 1.05;
   st.setPad = (top, bottom, right = 0) => { st.padTo = { top, bottom, right }; };
@@ -54,15 +61,17 @@
     cam.aspect = W / H;
   };
   const placeCam = (dt) => {
-    const p = st.pad, q = st.padTo, k = 1 - Math.exp(-dt * 7);
-    p.top += (q.top - p.top) * k; p.bottom += (q.bottom - p.bottom) * k; p.right += (q.right - p.right) * k;
+    const p = st.pad, q = st.padTo, mk = 1 - Math.exp(-cw * dt);
+    KP.forEach((k) => { [p[k], pv[k]] = glide(p[k], q[k], pv[k], 10, dt); });
+    KV.forEach((k) => { mid[k] += (goal[k] - mid[k]) * mk; [v[k], vel[k]] = glide(v[k], mid[k], vel[k], cw, dt); });
+    drift += ((G.calm ? 0 : st.drift) - drift) * (1 - Math.exp(-dt * 1.5)); const yaw = v.yaw + Math.sin(G.time * 0.31) * 0.022 * drift, pit = v.pitch + Math.sin(G.time * 0.23 + 1) * 0.01 * drift;
     const tan = 2 * Math.tan((cam.fov * Math.PI) / 360), hh = Math.max(120, H - p.top - p.bottom);
     const d = Math.max((v.w * H) / ((W - p.right) * tan), (v.h * H) / (hh * tan));
     const s = v.shake > 0.001 && !G.calm ? v.shake : 0; v.shake *= Math.exp(-dt * 8);
     cam.position.set(
-      v.x + Math.sin(v.yaw) * Math.cos(v.pitch) * d + G.rand(-s, s),
-      v.y + Math.sin(v.pitch) * d + G.rand(-s, s),
-      v.z + Math.cos(v.yaw) * Math.cos(v.pitch) * d);
+      v.x + Math.sin(yaw) * Math.cos(pit) * d + Math.sin(G.time * 61) * s,
+      v.y + Math.sin(pit) * d + Math.sin(G.time * 53 + 1) * s,
+      v.z + Math.cos(yaw) * Math.cos(pit) * d);
     cam.lookAt(v.x, v.y, v.z);
     cam.setViewOffset(W, H, p.right / 2, (p.bottom - p.top) / 2, W, H);
   };

@@ -14,21 +14,85 @@
     const c = cheek ? [-1, 1].map((d) => sph(1, cheek, { r: 0.9 }).sz(r * 0.13, r * 0.09, r * 0.04).ro(0, d * 0.5, 0).at(d * (gap + r * 0.17), y - r * 0.2, z - r * 0.07)) : [];
     const g = grp(e, smile, sad, wow, c); g.userData = { e, smile, sad, wow }; return g;
   };
-  /** 살아 있는 듯 움직이는 캐릭터의 공통 동작 */
-  const alive = (root, body, f, arms) => {
-    const st = { t: G.rand(9), blink: 2, mood: 'happy', talk: 0 }, y0 = 0;
-    const show = (o) => { f.userData.e.forEach((e) => { e.userData.open.visible = o; e.userData.shut.visible = !o; }); };
-    root.userData.mood = (m) => { st.mood = m; const u = f.userData; u.smile.visible = m === 'happy' || m === 'joy'; u.sad.visible = m === 'sad'; u.wow.visible = m === 'wow'; show(m !== 'joy'); };
-    root.userData.talk = (s = 1.4) => { st.talk = s; };
-    root.userData.tick = (dt) => {
-      st.t += dt; const s = Math.sin(st.t * 2.4) * 0.022; body.scale.set(1 - s * 0.6, 1 + s, 1 - s * 0.6);
-      st.blink -= dt; if (st.mood !== 'joy') { if (st.blink < 0) { show(false); if (st.blink < -0.12) { show(true); st.blink = G.rand(1.6, 4.5); } } }
-      if (st.talk > 0) { st.talk -= dt; const o = Math.sin(st.t * 22) > 0; f.userData.wow.visible = o; f.userData.smile.visible = !o && st.mood !== 'sad'; if (st.talk <= 0) root.userData.mood(st.mood); body.rotation.z = Math.sin(st.t * 9) * 0.04; } else body.rotation.z *= 0.9;
-      if (arms) arms.forEach((a, i) => { a.rotation.z = (i ? 1 : -1) * (st.mood === 'joy' ? 2.3 + Math.sin(st.t * 14) * 0.35 : 0.5 + Math.sin(st.t * 2.4 + i) * 0.1); });
-    };
-    root.userData.jump = async (n = 2, h = 0.8, spin = false) => { for (let i = 0; i < n; i++) { const r0 = body.rotation.y; await G.run(0.42, (t) => { body.position.y = y0 + Math.sin(t * PI) * h; if (spin) body.rotation.y = r0 + t * PI * 2; }, G.ease.lin); body.rotation.y = r0; } body.position.y = y0; };
-    root.userData.mood('happy'); return root;
+  /** 스프링 하나: 목표(t)로 부드럽게 끌려간다. w=빠르기, z=출렁임(1이면 출렁이지 않음) */
+  const spr = (w, z = 1, x = 0) => ({ x, v: 0, t: x, w, z });
+  const run1 = (s, dt) => { s.v += (s.w * s.w * (s.t - s.x) - 2 * s.z * s.w * s.v) * dt; s.x += s.v * dt; };
+  const tmp = new T.Vector3(), tmp2 = new T.Vector3();
+  /** 몸짓: 시간 t에 따라 팔과 몸의 목표를 정한다. x=앞으로 들기, z=옆으로 들기 */
+  const ACT = {
+    wave: (c, t) => { c.rz.t = 2.5 + Math.sin(t * 11) * 0.38; c.tilt.t -= 0.06; c.hz.t += Math.sin(t * 5.5) * 0.07; },
+    clap: (c, t) => { const k = Math.sin(t * 17); c.lx.t = c.rx.t = -1.35; c.lz.t = c.rz.t = -0.2 + k * 0.42; c.lean.t += 0.03; },
+    yum: (c, t) => { c.lx.t = c.rx.t = -2.25; c.lz.t = c.rz.t = -0.3; c.tilt.t += Math.sin(t * 4.6) * 0.1; c.hz.t += Math.sin(t * 4.6) * 0.1; },
+    think: (c, t) => { c.rx.t = -2.0; c.rz.t = -0.35; c.hz.t += 0.16; c.hx.t += Math.sin(t * 2.2) * 0.05; },
+    point: (c) => { c.rx.t = -1.5; c.rz.t = 0.12; c.lean.t += 0.06; },
+    nod: (c, t) => { c.hx.t += 0.12 + Math.sin(t * 8) * 0.16; c.lean.t += 0.03; },
+    bow: (c) => { c.lean.t += 0.42; c.hx.t += 0.2; c.lx.t = c.rx.t = -0.35; c.lz.t = c.rz.t = 0.05; },
+    sway: (c, t) => { c.tilt.t += Math.sin(t * 5) * 0.11; c.lz.t = 0.9 + Math.sin(t * 5) * 0.5; c.rz.t = 0.9 - Math.sin(t * 5) * 0.5; },
   };
+  /** 살아 있는 듯 움직이는 캐릭터: 관절마다 스프링을 달아 숨쉬기, 시선, 몸짓, 뜀뛰기가 끊기지 않고 이어진다 */
+  const alive = (root, body, f, arms, o = {}) => {
+    const { head, soft = [], mouth = [0, -0.16, 0.56] } = o, u = f.userData, p0 = G.rand(9), U = root.userData;
+    const c = { lean: spr(8, 0.7), tilt: spr(7, 0.62), turn: spr(6.5, 0.9), hx: spr(9, 0.72), hy: spr(8, 0.85), hz: spr(8, 0.65), sq: spr(19, 0.3), lx: spr(11, 0.6), rx: spr(11, 0.6), lz: spr(11, 0.55, 0.45), rz: spr(11, 0.55, 0.45), mo: spr(30), sm: spr(15, 1, 1), sd: spr(15), eye: spr(42, 1, 1) }, CL = Object.values(c);
+    const W0 = u.wow.scale.clone(), E0 = u.e.map((e) => e.position.clone()), SF = soft.map((s) => ({ o: s.o, k: s.k || 1, rx: s.o.rotation.x, rz: s.o.rotation.z, a: spr(s.w || 13, 0.24), b: spr(s.w || 13, 0.24) }));
+    const st = { t: p0, blink: G.rand(1, 3), mood: 'happy', talk: 0, act: null, actT: 0, actE: 0, y: 0, vy: 0, j: null, spin: 0, chew: 0, gape: 0, hop: 0, look: null, lookE: 0, gx: 0, gy: 0, idle: G.rand(1, 3) };
+    const pose = () => { // 스프링 값을 몸에 옮긴다
+      const sy = Math.max(0.6, 1 + c.sq.x + Math.sin(st.t * 2.1) * 0.013), sx = 1 / Math.sqrt(sy); body.scale.set(sx, sy, sx); body.position.y = st.y + st.hop; body.rotation.set(c.lean.x, c.turn.x + st.spin, c.tilt.x + (st.wob || 0)); if (head) head.rotation.set(c.hx.x, c.hy.x, c.hz.x);
+      if (arms) arms.forEach((a, i) => { a.rotation.x = i ? c.rx.x : c.lx.x; a.rotation.z = i ? c.rz.x : -c.lz.x; });
+      const mo = G.clamp(c.mo.x), sm = G.clamp(c.sm.x) * (1 - G.clamp(mo * 1.6)), sd = G.clamp(c.sd.x) * (1 - G.clamp(mo * 1.6)), ch = st.chew > 0 ? Math.sin(st.t * 19) : 0;
+      u.smile.visible = sm > 0.06; u.smile.scale.set(1 + ch * 0.1, Math.max(0.06, sm) * (1 + ch * 0.25), 1); u.sad.visible = sd > 0.06; u.sad.scale.y = Math.max(0.06, sd); u.wow.visible = mo > 0.06; u.wow.scale.set(W0.x * (0.55 + mo * 0.5), W0.y * Math.max(0.1, mo), W0.z);
+      const ey = G.clamp(c.eye.x, 0.06, 1.25), sh = ey < 0.22; u.e.forEach((e, i) => { e.userData.open.visible = !sh; e.userData.shut.visible = sh; e.userData.open.scale.y = ey; e.position.x = E0[i].x + st.gx * 0.022; e.position.y = E0[i].y - st.gy * 0.018; });
+      SF.forEach((s) => { s.o.rotation.x = s.rx + s.a.x; s.o.rotation.z = s.rz + s.b.x; });
+    };
+    const face0 = () => { const m = st.mood; c.sm.t = m === 'sad' || m === 'wow' ? 0 : m === 'think' ? 0.45 : 1; c.sd.t = m === 'sad' ? 1 : 0; c.mo.t = m === 'wow' ? 0.85 : 0; c.eye.t = m === 'joy' || m === 'yum' ? 0 : m === 'wow' ? 1.18 : m === 'sad' ? 0.8 : 1; };
+    U.mood = (m) => { if (st.mood !== m && (m === 'wow' || m === 'joy')) c.sq.v += 1.4; st.mood = m; };
+    U.talk = (s = 1.4) => { st.talk = s; };
+    U.act = (n, s = 1.6) => { st.act = n; st.actT = 0; st.actE = s; };
+    /** 바라볼 곳(세계 좌표나 물체). 주지 않으면 이리저리 둘러본다 */
+    U.look = (p, s = 1e9) => { st.look = p || null; st.lookE = s; };
+    /** 뛰기: 움츠렸다가 솟고, 내려앉으며 출렁인다 */
+    U.jump = (n = 2, h = 0.8, spin = false) => { st.j = { n, h, spin: spin && !G.calm, ph: 0, t: 0 }; };
+    U.tick = (dt) => {
+      if (dt <= 0) return; st.t += dt; const t = st.t, y0 = st.y + st.hop; face0();
+      // 평소: 숨쉬며 무게 중심을 천천히 옮긴다
+      c.tilt.t = (Math.sin(t * 0.62 + p0) + Math.sin(t * 1.07 + p0 * 2) * 0.5) * 0.022; c.lean.t = 0; c.hx.t = c.hz.t = 0; c.lx.t = c.rx.t = 0; c.lz.t = 0.42 + Math.sin(t * 2.1) * 0.07; c.rz.t = 0.42 + Math.sin(t * 2.1 + 0.5) * 0.07;
+      // 시선
+      st.idle -= dt; st.lookE -= dt; if (st.lookE < 0) st.look = null; let yw = st.iy || 0, pt = st.ip || 0;
+      if (st.look) { tmp.copy(st.look.isVector3 ? st.look : st.look.getWorldPosition(tmp2)); root.worldToLocal(tmp); tmp.y -= head ? head.position.y : 0.8; yw = G.clamp(Math.atan2(tmp.x, Math.max(0.05, tmp.z)), -0.75, 0.75); pt = G.clamp(-Math.atan2(tmp.y, Math.hypot(tmp.x, tmp.z)), -0.35, 0.5); }
+      else if (st.idle < 0) { st.idle = G.rand(1.4, 4); const r = Math.random() < 0.45 ? 0 : 1; st.iy = G.rand(-0.5, 0.5) * r; st.ip = G.rand(-0.12, 0.22) * r; }
+      const gk = 1 - Math.exp(-dt * 16); st.gx += (yw - st.gx) * gk; st.gy += (pt - st.gy) * gk; // 눈이 먼저, 고개가 뒤따른다
+      if (head) { c.hy.t = yw * 0.72; c.hx.t += pt * 0.75; c.turn.t = yw * 0.22; } else { c.turn.t = yw * 0.62; c.lean.t += pt * 0.28; }
+      if (st.mood === 'joy') { c.tilt.t += Math.sin(t * 5.2) * 0.07; c.lz.t = 2.15 + Math.sin(t * 8) * 0.3; c.rz.t = 2.15 + Math.sin(t * 8 + 0.7) * 0.3; } else if (st.mood === 'sad') { c.lean.t += 0.1; c.hx.t += 0.22; c.lz.t = c.rz.t = 0.16; } else if (st.mood === 'wow') { c.lean.t -= 0.08; c.lz.t = c.rz.t = 1.05; }
+      if (st.talk > 0) { st.talk -= dt; const k = Math.abs(Math.sin(t * 9.3) * Math.cos(t * 5.1 + 1)); if (st.chew <= 0) c.mo.t = st.talk > 0.1 ? 0.12 + k * 0.8 : 0; c.hx.t += Math.sin(t * 6.1) * 0.06; c.hz.t += Math.sin(t * 3.3) * 0.05; if (!head) c.tilt.t += Math.sin(t * 6.1) * 0.03; if (!st.act && st.mood !== 'joy') { c.rx.t = -0.7 + Math.sin(t * 4.3) * 0.4; c.rz.t = 0.35 + Math.sin(t * 3.1) * 0.25; } }
+      if (st.act) { st.actT += dt; if (st.actT > st.actE) st.act = null; else ACT[st.act](c, st.actT); }
+      if (st.arm) { c.rx.t = st.arm[0]; c.rz.t = st.arm[1]; c.lean.t += st.arm[2] || 0; c.hx.t += st.arm[3] || 0; }
+      if (st.gape) { c.mo.t = st.gape; c.sm.t = 0; } if (st.chew > 0) { st.chew -= dt; c.mo.t = 0; c.hx.t += Math.sin(t * 9.5) * 0.05; }
+      st.blink -= dt; if (st.blink < 0) { c.eye.t = 0; if (st.blink < -0.11) st.blink = Math.random() < 0.18 ? 0.16 : G.rand(1.8, 4.8); }
+      // 뛰기
+      const j = st.j; c.sq.t = 0; if (j) { j.t += dt; if (j.ph === 0) { c.sq.t = -0.2; c.lz.t = c.rz.t = 0.2; if (j.t > 0.13) { j.ph = 1; j.t = 0; j.T = 0.3 + 0.2 * Math.sqrt(j.h); c.sq.v = 3.2; } } else { const k = Math.min(1, j.t / j.T); st.y = 4 * j.h * k * (1 - k); if (j.spin) st.spin = G.ease.io(k) * PI * 2; c.lz.t = c.rz.t = 2.1; if (k >= 1) { st.y = st.spin = 0; c.sq.v = -3.4; if (--j.n > 0) { j.ph = 0; j.t = 0.03; } else st.j = null; } } }
+      const n = Math.ceil(dt / 0.012), d = dt / n; for (let i = 0; i < n; i++) CL.forEach((s) => run1(s, d));
+      st.vy += ((st.y + st.hop - y0) / dt - st.vy) * Math.min(1, dt * 25); SF.forEach((s) => { s.a.t = G.clamp(-st.vy * 0.05 - c.hx.v * 0.06 - c.lean.v * 0.06, -0.5, 0.5) * s.k; s.b.t = G.clamp(-(c.tilt.v + c.hz.v) * 0.14 - c.hy.v * 0.03, -0.5, 0.5) * s.k; for (let i = 0; i < n; i++) { run1(s.a, d); run1(s.b, d); } });
+      pose();
+    };
+    /** 걸어가기: 뒤뚱뒤뚱, 가는 쪽으로 몸을 돌렸다가 돌아온다 */
+    U.walk = async (to, dur = 1, face) => {
+      const a = root.position.clone(), b = a.clone(); Object.assign(b, to); const r0 = root.rotation.y, r1 = face === undefined ? r0 : face, di = Math.hypot(b.x - a.x, b.z - a.z), steps = Math.max(2, Math.round(di / 0.62)), yaw = di > 0.1 ? G.clamp(Math.atan2(b.x - a.x, b.z - a.z + 1.2), -1, 1) : r1;
+      await G.run(dur, (e, k) => { root.position.lerpVectors(a, b, e); const s = Math.sin(k * PI), q = Math.min(1, s * 2.4); root.rotation.y = G.lerp(k < 0.5 ? r0 : r1, yaw, q); st.hop = Math.abs(Math.sin(k * steps * PI)) * 0.11 * q; st.wob = Math.sin(k * steps * PI) * 0.09 * q; c.tilt.v += Math.cos(k * steps * PI) * 0.16 * q; }, (x) => x * x * (3 - 2 * x)); st.hop = st.wob = 0; root.rotation.y = r1; c.sq.v -= 1.2;
+    };
+    /** 숟가락으로 떠먹기. dish=접시 물체 */
+    U.eat = async (dish, n = 3, color = '#f0c070') => {
+      const sp = grp(sph(1, '#e6ebf2', { m: 0.7, r: 0.25 }).sz(0.11, 0.045, 0.14), cap(0.022, 0.42, '#e6ebf2', { m: 0.7, r: 0.25 }).ro(1.15, 0, -0.35).at(0.1, 0.12, 0.22)), bit = sph(0.085, color, { r: 0.7 }).at(0, 0.06, 0); sp.add(bit); root.add(sp); const A = new T.Vector3(), B = new T.Vector3(), io = G.ease.io; U.look(dish);
+      for (let i = 0; i < n; i++) {
+        let bite = false; await G.run(1.15, (k) => {
+          dish.getWorldPosition(A); A.y += 0.2; root.worldToLocal(A); B.set(...mouth); (head || body).localToWorld(B); root.worldToLocal(B); B.z += 0.07;
+          const up = k < 0.18 ? 0 : k < 0.52 ? io((k - 0.18) / 0.34) : k < 0.64 ? 1 : 1 - io((k - 0.64) / 0.36); sp.position.lerpVectors(A, B, up); sp.position.z += Math.sin(up * PI) * 0.22; sp.rotation.x = (1 - up) * 0.35; st.arm = [-1.15 - up * 0.75, -0.12, 0.1 * (1 - up), 0.05]; st.gape = k > 0.34 && k < 0.58 ? 0.95 : 0;
+          if (k > 0.58 && !bite) { bite = true; bit.visible = false; st.chew = 0.75; G.sfx.munch(); } if (k > 0.97) bit.visible = true;
+        }, G.ease.lin);
+      }
+      st.arm = null; st.gape = 0; root.remove(sp); G.dispose(sp); U.look(null);
+    };
+    pose(); return root;
+  };
+  G.rig = { face, alive };
   // ---------- 모자 ----------
   const H = (G.hats = {
     chef: { n: '요리사 모자', cost: 0, d: '주방의 상징! 주름 수가 많을수록 요리를 많이 안다는 이야기가 있어요.', f: () => grp(cyl(0.36, 0.34, 0.26, '#fffefa').at(0, 0.12, 0), [0, 1, 2, 3, 4, 5].map((i) => sph(0.23, '#fffefa').at(Math.cos(i * 1.05) * 0.22, 0.42, Math.sin(i * 1.05) * 0.22)), sph(0.3, '#fffefa').at(0, 0.52, 0)) },
@@ -53,7 +117,7 @@
     const top = grp(H[hat] ? H[hat].f() : null).at(0, 1.42, 0); top.scale.setScalar(0.95); top.rotation.z = hat === 'crown' ? 0.12 : -0.06;
     const scarf = grp(tor(0.72, 0.075, '#f0442e', { r: 0.8 }).ro(PI / 2, 0, 0).sz(1.06, 1, 1.2).at(0, 0.36, 0), leaf(0.1, 0.28, '#f0442e', { r: 0.8 }, 0.1).ro(PI, 0, 0.35).at(0.24, 0.36, 0.76), leaf(0.1, 0.28, '#d23523', { r: 0.8 }, 0.1).ro(PI, 0, -0.1).at(0.18, 0.36, 0.78));
     body.add(f, ...arms, top, scarf, [-1, 1].map((d) => sph(1, '#efd9b0').sz(0.17, 0.1, 0.23).at(d * 0.28, 0.08, 0.16)).reduce((a, o) => (a.add(o), a), grp()));
-    const root = grp(body); root.userData.hatSlot = top; return alive(root, body, f, arms);
+    const root = grp(body); root.userData.hatSlot = top; return alive(root, body, f, arms, { mouth: [0, 0.6, 0.8], soft: [{ o: top, k: 0.7 }, ...scarf.children.slice(1).map((o) => ({ o, k: 1.5, w: 10 }))] });
   };
   // ---------- 동물 손님 ----------
   const A = (G.animals = {
@@ -74,7 +138,7 @@
     const apron = grp(tor(0.4, 0.08, d.a, { r: 0.8 }).ro(PI / 2, 0, 0).at(0, 0.86, 0), leaf(0.14, 0.34, d.a, { r: 0.8 }, 0.1).ro(PI, 0, 0.2).at(0.06, 0.86, 0.42));
     const head = grp(sph(0.56, c, { r: 0.75 }).sz(0.6, 0.53, 0.54)).at(0, 1.34, 0), sn = d.snout ? 0.1 : 0;
     const f = face({ r: 0.56, gap: 0.21, y: 0.06, z: d.mask ? 0.525 : 0.49, my: d.beak || d.trunk ? -0.27 : -0.12 - sn * 0.5, mz: d.snoutPig || d.beak ? 0.52 : 0.525 + sn, er: 0.066 });
-    head.add(f, ...d.ears(c));
+    const ears = d.ears(c); head.add(f, ...ears);
     if (d.snout) head.add(sph(1, d.snout, { r: 0.8 }).sz(0.21, 0.155, d.long ? 0.2 : 0.14).at(0, -0.13, 0.46), sph(1, d.long ? '#2a1c18' : '#5a3a30', { r: 0.3 }).sz(0.06, 0.045, 0.04).at(0, -0.04, d.long ? 0.65 : 0.59));
     else if (!d.beak && !d.snoutPig && !d.trunk) head.add(sph(1, d.patch ? '#2d2a2c' : '#ff8fa8', { r: 0.4 }).sz(0.05, 0.038, 0.03).at(0, -0.05, 0.545));
     if (d.patch) head.add(...[-1, 1].map((k) => sph(1, '#2d2a2c', { r: 0.8 }).sz(0.13, 0.16, 0.05).ro(0, k * 0.35, k * 0.35).at(k * 0.22, 0.05, 0.45)));
@@ -87,7 +151,7 @@
     if (d.tuft) head.add(...[0, 1, 2, 3, 4].map((i) => sph(0.13, '#fffaf0', { r: 0.9 }).at((i - 2) * 0.1, 0.48 + (i % 2) * 0.05, 0.16)));
     const arms = [-1, 1].map((k) => grp(cap(0.1, 0.3, lim, { r: 0.75 }).at(0, -0.2, 0)).at(k * 0.46, 0.76, 0.05));
     body.add(torso, belly, apron, head, ...arms);
-    const root = grp(body); root.userData.head = head; return alive(root, body, f, arms);
+    const root = grp(body); root.userData.head = head; return alive(root, body, f, arms, { head, soft: [...ears.map((o) => ({ o, k: id === 'rabbit' ? 1.8 : 1 })), { o: apron.children[1], k: 1.2 }], mouth: [0, d.beak ? -0.1 : -0.2, d.trunk || d.beak ? 0.78 : 0.62] });
   };
   // ---------- 발효 미생물 ----------
   G.makeMicrobe = (kind) => {

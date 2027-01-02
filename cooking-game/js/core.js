@@ -36,7 +36,7 @@
   const fresh = () => ({
     v: 1, coins: 0, stars: {}, cards: {}, tech: {}, hats: ['chef'], hat: 'chef',
     album: [], fusion: {}, secrets: {}, sfx: true, music: true, voice: false,
-    openAll: false, progress: null, met: false, streak: 0, day: '',
+    openAll: false, guests: {}, progress: null, met: false, streak: 0, day: '',
   });
   G.S = fresh();
   try { Object.assign(G.S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장소가 막힌 환경 */ }
